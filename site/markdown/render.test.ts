@@ -46,6 +46,17 @@ describe("math", () => {
   });
 });
 
+describe("alerts", () => {
+  test("renders blockquote alerts like the previous comrak output", () => {
+    const doc = document("> [!TIP]\n>\n> 提示内容\n");
+    const analysis = analyze(doc, undefined);
+    const html = render(doc, analysis, catalogFor(doc)).html;
+    expect(html).toContain('<div class="markdown-alert markdown-alert-tip">');
+    expect(html).toContain('<p class="markdown-alert-title">Tip</p>');
+    expect(html).not.toContain("[!TIP]");
+  });
+});
+
 describe("render", () => {
   test("adds an h1 when the page has none", () => {
     const doc = document("正文内容\n");

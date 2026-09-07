@@ -16,8 +16,9 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 
-import type { SourceDocument } from "../discover";
+import type { Frontmatter, SourceDocument } from "../discover";
 import type { Heading, PageMetadata } from "../model";
+import { remarkAlerts } from "./alerts";
 import { createSlugger } from "./slug";
 import { type LinkCatalog, hasScheme, rewriteUrl } from "./rewrite";
 
@@ -132,7 +133,7 @@ export function render(
 }
 
 function createMarkdownProcessor() {
-  return unified().use(remarkParse).use(remarkGfm).use(remarkMath);
+  return unified().use(remarkParse).use(remarkGfm).use(remarkAlerts).use(remarkMath);
 }
 
 const renderHtml = rehypeStringify;

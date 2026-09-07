@@ -15,10 +15,17 @@ const config = loadConfig();
 const registry = buildRegistry(root, config);
 const output = path.join(root, "dist", "client");
 const base = config.site.base;
+const serverBundle = path.join(root, "dist", "server", "server.js");
 
-if (!fs.existsSync(path.join(root, "dist", "server", "server.js"))) {
+if (!fs.existsSync(serverBundle)) {
   console.error("dist/server/server.js missing — run `bun run build` first");
   process.exit(1);
+}
+
+// The handler is a built artifact: warn when sources are newer.
+const newestSource = newestMtime(path.join(root, "site"), path.join(root, "src"));
+if (newestSource > fs.statSync(serverBundle).mtimeMs) {
+  console.warn("site/src changed after the built bundle — run `bun run build` and regenerate");
 }
 
 // The vite build asserts it in CI; the cast is fine at runtime.
@@ -134,4 +141,23 @@ function xmlEscape(value: string): string {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
+}
+
+function newestMtime(...dirs: string[]): number {
+  let newest = 0;
+  for (const dir of dirs) {
+    if (!fs.existsSync(dir)) {
+      continue;
+    }
+    for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) {
+        continue;
+      }
+      const mtime = fs.statSync(path.join(entry.parentPath, entry.name)).mtimeMs;
+      if (mtime > newest) {
+        newest = mtime;
+      }
+    }
+  }
+  return newest;
 }

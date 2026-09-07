@@ -45,9 +45,7 @@ export function documentContext(
     bootstrapJson,
     stylesheet: `${base}/assets/main.css`,
     katexStylesheet: `${base}/assets/katex/katex.min.css`,
-    pagefindStylesheet: options.dev
-      ? undefined
-      : `${base}/pagefind/pagefind-ui.css`,
+    pagefindStylesheet: options.dev ? undefined : `${base}/pagefind/pagefind-ui.css`,
     themeScript: themeInline,
   };
 }
