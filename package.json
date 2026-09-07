@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "bun run prepare:public && vite",
+    "build": "bun run prepare:public && vite build",
     "generate": "bun scripts/generate.ts",
     "preview": "bun scripts/preview.ts",
+    "prepare:public": "bun scripts/prepare-public.ts",
     "test": "bun test",
     "lint": "oxlint",
     "fmt": "oxfmt",

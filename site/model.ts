@@ -4,6 +4,8 @@
 
 export interface PublicSiteMetadata {
   title: string;
+  language: string;
+  origin: string;
 }
 
 export interface NavItem {

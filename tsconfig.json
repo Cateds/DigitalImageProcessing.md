@@ -6,7 +6,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
-    "types": ["bun"],
+    "types": ["bun", "vite/client"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "isolatedModules": true,

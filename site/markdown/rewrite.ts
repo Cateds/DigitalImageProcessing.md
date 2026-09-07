@@ -33,7 +33,10 @@ export function rewriteUrl(
   }
 
   const [withoutFragment, fragment] = splitOnce(original, "#");
-  const [pathPart, query] = splitOnce(withoutFragment, "?");
+  const [rawPath, query] = splitOnce(withoutFragment, "?");
+  // remark percent-encodes non-ASCII destinations; decode for catalog
+  // lookups while keeping the query string verbatim.
+  const pathPart = decodePercent(rawPath);
 
   const currentRoute = catalog.routeBySource.get(relativePath);
   if (currentRoute === undefined) {
@@ -92,7 +95,7 @@ export function rewriteUrl(
       throw new Error("empty fragments are not allowed");
     }
     if (targetRoute !== undefined) {
-      const normalized = fragment.normalize("NFKC");
+      const normalized = decodePercent(fragment).normalize("NFKC");
       const headings = catalog.headingsByRoute.get(targetRoute);
       if (headings === undefined) {
         throw new Error("target route has no heading catalog");
@@ -159,4 +162,12 @@ function splitOnce(value: string, separator: string): [string, string | undefine
     return [value, undefined];
   }
   return [value.slice(0, index), value.slice(index + separator.length)];
+}
+
+function decodePercent(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }

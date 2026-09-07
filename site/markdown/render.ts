@@ -114,7 +114,11 @@ export function render(
   const processor = createMarkdownProcessor()
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
-    .use(rehypeKatex)
+    .use(rehypeKatex, {
+      // Content mixes CJK text into math; KaTeX renders it fine (system font
+      // fallback), the warning is noise.
+      strict: (errorCode: string) => (errorCode === "unicodeTextInMathMode" ? "ignore" : "warn"),
+    })
     .use(rehypeHeadings)
     .use(rehypeRewriteLinks, { document, catalog, assets, outgoingLinks })
     .use(renderHtml);

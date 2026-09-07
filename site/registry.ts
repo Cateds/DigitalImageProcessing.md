@@ -1,5 +1,6 @@
 // Content registry: link catalog, rendered pages, sidebar, adjacent-page
 // navigation. Mirror of the previous registry.rs.
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 import type { SiteConfig } from "./schema";
@@ -104,14 +105,14 @@ export function buildRegistry(repoRoot: string, config: SiteConfig): ContentRegi
 /** Last commit date (%cI) for a file, or undefined outside git or pre-commit. */
 export function latestUpdate(repoRoot: string, sourcePath: string): string | undefined {
   const relative = path.relative(repoRoot, sourcePath);
-  const result = Bun.spawnSync({
-    cmd: ["git", "log", "-1", "--format=%cI", "--", relative],
-    cwd: repoRoot,
-    stderr: "ignore",
-  });
-  if (result.exitCode !== 0) {
+  try {
+    const stdout = execFileSync("git", ["log", "-1", "--format=%cI", "--", relative], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    });
+    const timestamp = stdout.trim();
+    return timestamp === "" ? undefined : timestamp;
+  } catch {
     return undefined;
   }
-  const timestamp = result.stdout.toString().trim();
-  return timestamp === "" ? undefined : timestamp;
 }
