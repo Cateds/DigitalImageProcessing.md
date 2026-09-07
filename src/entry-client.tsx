@@ -4,7 +4,6 @@ import { hydrate } from "@solidjs/web";
 
 import type { SiteBootstrap } from "../site/model";
 import App from "./App";
-import "./client/dev-content";
 import { installSearch } from "./client/search";
 import Document from "./Document";
 import { documentContext } from "./document-context";

@@ -33,7 +33,8 @@ function devAssetsSync(): Plugin {
         }
         copyCss();
       });
-      fs.watch(docsDir, { recursive: true }, () => {
+      fs.watch(docsDir, { recursive: true }, (_event, filename) => {
+        console.log("[dev] content change:", filename?.toString() ?? "?");
         server.ws.send({ type: "custom", event: "dip:content-updated" });
       });
 

@@ -4,6 +4,7 @@
 import { createSignal, onSettled } from "solid-js";
 
 import type { NavItem, PageBootstrap, PageRef, SidebarSection, SiteBootstrap } from "../site/model";
+import { installContentUpdates } from "./client/dev-content";
 import { installNavigation } from "./client/navigation";
 import { openSearch } from "./client/search";
 import { installScrollspy } from "./client/scrollspy";
@@ -14,10 +15,17 @@ import { CloseIcon, MenuIcon, SearchIcon, ThemeIcon } from "./icons";
 export default function App(props: { bootstrap: SiteBootstrap; articleHtml: string }) {
   const [page, setPage] = createSignal(props.bootstrap.page);
   const [articleHtml, setArticleHtml] = createSignal(props.articleHtml);
+  // Shell state (site/nav/sidebar) is signal-driven so dev content updates
+  // can repaint navigation without a full reload.
+  const [shell, setShell] = createSignal({
+    site: props.bootstrap.site,
+    nav: props.bootstrap.nav,
+    sidebar: props.bootstrap.sidebar,
+  });
   const [drawerOpen, setDrawerOpen] = createSignal(false);
   const base = props.bootstrap.base;
-  const site = props.bootstrap.site;
-  const nav = props.bootstrap.nav;
+  const site = shell().site;
+  const nav = shell().nav;
 
   return (
     <>
@@ -75,7 +83,7 @@ export default function App(props: { bootstrap: SiteBootstrap; articleHtml: stri
       ></div>
       <Sidebar
         base={base}
-        sections={props.bootstrap.sidebar}
+        sections={shell().sidebar}
         nav={nav}
         page={page}
         drawerOpen={drawerOpen}
@@ -95,6 +103,7 @@ export default function App(props: { bootstrap: SiteBootstrap; articleHtml: stri
         initialRoute={page().route}
         setPage={setPage}
         setArticleHtml={setArticleHtml}
+        setShell={setShell}
         base={base}
       />
     </>
@@ -341,6 +350,11 @@ function ClientRuntime(props: {
   initialRoute: string;
   setPage: (value: PageBootstrap) => void;
   setArticleHtml: (value: string) => void;
+  setShell: (value: {
+    site: SiteBootstrap["site"];
+    nav: NavItem[];
+    sidebar: SidebarSection[];
+  }) => void;
   base: string;
 }) {
   onSettled(() => {
@@ -349,6 +363,12 @@ function ClientRuntime(props: {
       initialRoute: props.initialRoute,
       setPage: props.setPage,
       setArticleHtml: props.setArticleHtml,
+    });
+    installContentUpdates({
+      initialRoute: props.initialRoute,
+      setPage: props.setPage,
+      setArticleHtml: props.setArticleHtml,
+      setShell: props.setShell,
     });
     installScrollspy();
   });
