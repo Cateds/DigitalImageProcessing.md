@@ -3,6 +3,7 @@
 import { renderToString } from "@solidjs/web";
 
 import type { SiteBootstrap } from "../site/model";
+import { notFoundHtml } from "./not-found";
 import { buildRegistry } from "../site/registry";
 import { loadConfig } from "../site/schema";
 import App from "./App";
@@ -60,8 +61,7 @@ function routeForPath(base: string, pathname: string): string | undefined {
 }
 
 function notFound(base: string, language: string, title: string): Response {
-  const html = `<!doctype html><html lang="${language}" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | ${title}</title><link rel="stylesheet" href="${base}/assets/main.css"></head><body><main class="not-found"><p class="hero-eyebrow">404</p><h1>Page not found</h1><p>The requested note does not exist.</p><a class="button button-primary" href="${base}/">Return home</a></main></body></html>`;
-  return new Response(html, {
+  return new Response(notFoundHtml(base, language, title), {
     status: 404,
     headers: { "content-type": "text/html; charset=utf-8" },
   });

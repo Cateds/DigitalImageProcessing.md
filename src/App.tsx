@@ -180,7 +180,7 @@ function HomePage(props: { base: string; page: PageBootstrap; articleHtml: strin
     throw new Error("splash homepage must define hero frontmatter");
   }
   return (
-    <div class="route-page-content">
+    <div class="home-page route-page-content">
       <section class="hero" data-pagefind-ignore>
         <div class="hero-copy">
           <h1 innerHTML={hero.title}></h1>
