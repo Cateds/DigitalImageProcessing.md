@@ -41,9 +41,7 @@ function devAssetsSync(): Plugin {
         if (req.url === undefined) {
           return next();
         }
-        const pathname = decodeURIComponent(
-          new URL(req.url, "http://localhost").pathname,
-        );
+        const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
         if (!pathname.startsWith(base) || pathname.endsWith("/")) {
           return next();
         }

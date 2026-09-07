@@ -1,10 +1,12 @@
 // App shell: topbar, sidebar, drawer, search dialog, page switching.
 // Port of app.rs; signals carry the current page (bootstrap-driven),
 // exactly like the previous Leptos design.
-import { createSignal } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 import type { NavItem, PageBootstrap, PageRef, SidebarSection, SiteBootstrap } from "../site/model";
+import { installNavigation } from "./client/navigation";
 import { openSearch } from "./client/search";
+import { installScrollspy } from "./client/scrollspy";
 import { toggleTheme } from "./client/theme";
 import { dctBasisSvg } from "./dct";
 import { CloseIcon, MenuIcon, SearchIcon, ThemeIcon } from "./icons";
@@ -89,7 +91,12 @@ export default function App(props: { bootstrap: SiteBootstrap; articleHtml: stri
       </main>
 
       <SearchDialog />
-      <ClientRuntime setPage={setPage} setArticleHtml={setArticleHtml} base={base} />
+      <ClientRuntime
+        initialRoute={page().route}
+        setPage={setPage}
+        setArticleHtml={setArticleHtml}
+        base={base}
+      />
     </>
   );
 }
@@ -330,11 +337,21 @@ function SearchDialog() {
  * Client runtime placeholder: navigation, scrollspy, search/theme wiring
  * land in M4. Kept as a component so both server and client render it.
  */
-function ClientRuntime(_props: {
+function ClientRuntime(props: {
+  initialRoute: string;
   setPage: (value: PageBootstrap) => void;
   setArticleHtml: (value: string) => void;
   base: string;
 }) {
+  onSettled(() => {
+    installNavigation({
+      base: props.base,
+      initialRoute: props.initialRoute,
+      setPage: props.setPage,
+      setArticleHtml: props.setArticleHtml,
+    });
+    installScrollspy();
+  });
   return <span id="client-runtime" hidden data-pagefind-ignore></span>;
 }
 
