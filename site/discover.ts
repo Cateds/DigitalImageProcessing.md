@@ -67,6 +67,7 @@ export function discover(repoRoot: string, config: SiteConfig): Discovery {
     throw new Error(`missing homepage: ${homePath}`);
   }
 
+  const exclusions = config.content.exclude.map((pattern) => micromatch.matcher(pattern));
   const orderedPaths: string[] = ["index.md"];
   const membership = new Map<string, string>();
   const sections: DiscoveredSection[] = [];
@@ -114,10 +115,7 @@ export function discover(repoRoot: string, config: SiteConfig): Discovery {
 
   for (const file of walkMarkdown(contentRoot)) {
     const relative = pathSlash(path.relative(contentRoot, file));
-    if (
-      relative === "index.md" ||
-      (config.content.exclude.length > 0 && micromatch.anyMatch([relative], config.content.exclude))
-    ) {
+    if (relative === "index.md" || exclusions.some((match) => match(relative))) {
       continue;
     }
     if (!membership.has(relative)) {
@@ -156,11 +154,12 @@ export function parseFrontmatter(source: string): {
   const yamlLines: string[] = [];
   let bodyStart = -1;
   for (let index = 1; index < lines.length; index++) {
-    if (lines[index] === "---") {
+    const line = lines[index]!;
+    if (line === "---") {
       bodyStart = index + 1;
       break;
     }
-    yamlLines.push(lines[index]);
+    yamlLines.push(line);
   }
   if (bodyStart === -1) {
     throw new Error("frontmatter has no closing delimiter");
