@@ -4,6 +4,8 @@
 import { createSignal } from "solid-js";
 
 import type { NavItem, PageBootstrap, PageRef, SidebarSection, SiteBootstrap } from "../site/model";
+import { openSearch } from "./client/search";
+import { toggleTheme } from "./client/theme";
 import { dctBasisSvg } from "./dct";
 import { CloseIcon, MenuIcon, SearchIcon, ThemeIcon } from "./icons";
 
@@ -45,7 +47,7 @@ export default function App(props: { bootstrap: SiteBootstrap; articleHtml: stri
               class="search-button"
               type="button"
               aria-label="Search documentation"
-              onClick={() => openSearch()}
+              onClick={() => openSearch(base)}
             >
               <SearchIcon />
               <span>Search</span>
@@ -341,35 +343,4 @@ export function publicHref(base: string, route: string): string {
     return `${base}/`;
   }
   return `${base}${route.startsWith(base) ? route.slice(base.length) : route}`;
-}
-
-declare global {
-  interface Window {
-    __dipLoadSearch?: () => Promise<void>;
-  }
-}
-
-function openSearch(): void {
-  document.querySelector<HTMLDialogElement>("#site-search")?.showModal();
-  window.__dipLoadSearch?.();
-}
-
-let themePending = false;
-function toggleTheme(): void {
-  if (themePending) {
-    return;
-  }
-  themePending = true;
-  queueMicrotask(() => {
-    themePending = false;
-  });
-  const root = document.documentElement;
-  const current = root.getAttribute("data-theme") ?? "light";
-  const next = current === "dark" ? "light" : "dark";
-  root.setAttribute("data-theme", next);
-  try {
-    localStorage.setItem("dip-theme", next);
-  } catch {
-    // storage unavailable (private mode etc.)
-  }
 }

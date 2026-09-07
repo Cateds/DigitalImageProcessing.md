@@ -38,7 +38,6 @@ export default function Document(props: ParentProps & { context: DocumentContext
         {/* The plugin rewrites this literal to the resolved client entry
             (dev: base-prefixed source URL, build: hashed asset). */}
         <script type="module" src="/src/entry-client.tsx" async></script>
-        <script type="module" innerHTML={context.searchScript}></script>
       </body>
     </html>
   );
