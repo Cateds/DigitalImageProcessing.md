@@ -27,6 +27,7 @@ export interface ContentRegistry {
   pages: RenderedPage[];
   sidebar: SidebarSection[];
   assets: Set<string>;
+  contentRoot: string;
 }
 
 export function pageRef(page: RenderedPage): PageRef {
@@ -99,7 +100,7 @@ export function buildRegistry(repoRoot: string, config: SiteConfig): ContentRegi
     return { label: section.label, items };
   });
 
-  return { pages, sidebar, assets };
+  return { pages, sidebar, assets, contentRoot: discovery.contentRoot };
 }
 
 /** Last commit date (%cI) for a file, or undefined outside git or pre-commit. */

@@ -13,10 +13,17 @@ export interface DocumentContext {
   canonical: string;
   bootstrapJson: string;
   /** Production static stylesheets (dev injects them via the client bundle). */
-  stylesheet?: string;
-  katexStylesheet?: string;
+  stylesheet: string;
+  katexStylesheet: string;
   pagefindStylesheet?: string;
   themeScript: string;
+}
+
+export function isDevServer(): boolean {
+  // Vite dev sets NODE_ENV=development; the static generator runs the built
+  // handler directly (NODE_ENV unset). Client-side, import.meta.env.DEV is
+  // statically replaced, so only the server entry consults this.
+  return process.env.NODE_ENV === "development";
 }
 
 export function documentContext(
@@ -36,9 +43,11 @@ export function documentContext(
     description: page.metadata.description,
     canonical,
     bootstrapJson,
-    stylesheet: options.dev ? undefined : `${base}/assets/main.css`,
-    katexStylesheet: options.dev ? undefined : `${base}/assets/katex/katex.min.css`,
-    pagefindStylesheet: options.dev ? undefined : `${base}/pagefind/pagefind-ui.css`,
+    stylesheet: `${base}/assets/main.css`,
+    katexStylesheet: `${base}/assets/katex/katex.min.css`,
+    pagefindStylesheet: options.dev
+      ? undefined
+      : `${base}/pagefind/pagefind-ui.css`,
     themeScript: themeInline,
   };
 }

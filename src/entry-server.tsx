@@ -8,7 +8,7 @@ import { buildRegistry } from "../site/registry";
 import { loadConfig } from "../site/schema";
 import App from "./App";
 import Document from "./Document";
-import { documentContext } from "./document-context";
+import { documentContext, isDevServer } from "./document-context";
 
 export function render(request: Request): string | Response {
   const config = loadConfig();
@@ -36,7 +36,7 @@ export function render(request: Request): string | Response {
       next: page.next,
     },
   };
-  const context = documentContext(bootstrap, { dev: import.meta.env.DEV });
+  const context = documentContext(bootstrap, { dev: isDevServer() });
   const html = renderToString(() => (
     <Document context={context}>
       <App bootstrap={bootstrap} articleHtml={page.html} />

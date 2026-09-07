@@ -1,7 +1,7 @@
 // Site configuration (replaces site.toml). Validated by site/schema.ts.
 export default {
   site: {
-    title: "数字图像处理",
+    title: "Digital Image Processing",
     language: "zh-CN",
     origin: "https://cateds.github.io",
     base: "/DigitalImageProcessing.md",
