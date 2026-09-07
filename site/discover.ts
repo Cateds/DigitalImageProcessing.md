@@ -6,7 +6,7 @@ import z from "zod";
 import * as yaml from "js-yaml";
 import micromatch from "micromatch";
 
-import type { SiteConfig } from "../site.config";
+import type { SiteConfig } from "./schema";
 
 const heroActionSchema = z
   .object({

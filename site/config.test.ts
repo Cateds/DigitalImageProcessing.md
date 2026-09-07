@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { parseSiteConfig, normalizeBase } from "../site.config";
+import { parseSiteConfig, normalizeBase } from "./schema";
 
 const VALID = {
   site: {

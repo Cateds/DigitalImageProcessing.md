@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { discover, naturalCompare, parseFrontmatter, routeForSource } from "./discover";
-import { parseSiteConfig } from "../site.config";
+import { parseSiteConfig } from "./schema";
 
 const CONFIG = parseSiteConfig({
   site: {
