@@ -74,7 +74,10 @@ $$
 从包含关系上看，三者的范围逐层扩大：
 
 $$
-\text{Digital Image Processing (DIP)} \subset \text{Computer Vision (CV)} \subset \text{Artificial Intelligence (AI)}
+\begin{aligned}
+&\text{Digital Image Processing (DIP)} \\
+&\quad \subset \text{Computer Vision (CV)} \subset \text{Artificial Intelligence (AI)}
+\end{aligned}
 $$
 
 - **狭义 DIP**：改善图像视觉质量（面向人眼），或对图像做存储、传输、显示和机器感知前的预处理。

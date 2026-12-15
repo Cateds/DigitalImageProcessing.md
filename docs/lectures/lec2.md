@@ -133,7 +133,10 @@ $$
 完整描述一种颜色需要三个自由度：
 
 $$
-\text{Color} = \text{Brightness} + \text{Chromaticity}, \qquad \text{Chromaticity} = \text{Hue (色调)} + \text{Saturation (饱和度)}
+\begin{aligned}
+\text{Color} &= \text{Brightness} + \text{Chromaticity} \\
+\text{Chromaticity} &= \text{Hue (色调)} + \text{Saturation (饱和度)}
+\end{aligned}
 $$
 
 ### 格拉斯曼定律与同色异谱

@@ -38,7 +38,7 @@ $$
     e_{\text{rms}} = \sqrt{\frac{1}{MN}\sum_{i=0}^{N-1}\sum_{j=0}^{M-1}\Big(Q[f(i,j)] - Q[\hat{f}(i,j)]\Big)^2}
     $$
 
-  - **均方信噪比 ($\text{SNR}_{\text{ms}}$)** 与 $\text{SNR}_{\text{rms}}$：
+  - **均方信噪比 ($\text{SNR}\_{\text{ms}}$)** 与 $\text{SNR}_{\text{rms}}$：
 
     $$
     \begin{aligned}
@@ -50,6 +50,7 @@ $$
 ### 采样率 vs. 量化比特的权衡
 
 在总比特预算有限时，空间分辨率和灰度级数如何分配取决于图像内容：
+
 - **量化级数不足**：在灰度平缓过渡区域（例如人脸、天空）会出现明显的阶梯状**伪轮廓 (False Contours)**；
 - **采样率不足**：细节丰富的区域（例如文字、密集纹理）会出现马赛克与**棋盘效应 (Checkerboard Effect)**。
 
@@ -88,6 +89,7 @@ H(u,v) = \begin{cases} \Delta x \Delta y, & |u| \le \frac{1}{2}f_{s,x} \text{ �
 $$
 
 对应空间域用二维 $\operatorname{sinc}$ 函数做卷积插值 $h(x,y) = \operatorname{sinc}(f_{s,x}x)\operatorname{sinc}(f_{s,y}y)$ 即可无损恢复原图。但工程上无法真正实现理想重建，原因有三：
+
 1. 真实物理图像往往不是严格带限的（采样前需加光学/模拟抗混叠低通滤波）；
 2. 理想 $\operatorname{sinc}$ 核支撑域无限长且衰减缓慢，物理上不可实现；
 3. 实际传感器像素存在有限孔径尺寸，本身会平滑掉一部分高频细节。
@@ -116,11 +118,23 @@ $$
 
 设基带频谱最大半径为 $f_m$：
 
-| 采样方式 | 适用频谱形状 | 频域周期矩阵 $U$ | 空间采样矩阵 $V$ | $\|\det V\|$ | 相对矩形采样密度比 |
-| :--- | :--- | :--- | :--- | :---: | :---: |
-| **矩形 (Rectangular)** | 正方形/圆外接方 | $\begin{bmatrix} 2f_m & 0 \\ 0 & 2f_m \end{bmatrix}$ | $\begin{bmatrix} \frac{\pi}{f_m} & 0 \\ 0 & \frac{\pi}{f_m} \end{bmatrix}$ | $\dfrac{\pi^2}{f_m^2}$ | $1$ (基准) |
-| **六边形 (Hexagonal)** | 圆形 (Disk) | $\begin{bmatrix} \sqrt{3}f_m & 0 \\ -f_m & 2f_m \end{bmatrix}$ | $\begin{bmatrix} \frac{2\pi}{\sqrt{3}f_m} & \frac{\pi}{\sqrt{3}f_m} \\ 0 & \frac{\pi}{f_m} \end{bmatrix}$ | $\dfrac{2\pi^2}{\sqrt{3}f_m^2}$ | $\dfrac{\sqrt{3}}{2} \approx 0.866$ (**省 13.4%**) |
-| **交错/梅花 (Interlaced)** | 菱形 (Rhombus) | $\begin{bmatrix} 2f_m & f_m \\ 0 & f_m \end{bmatrix}$ | $\begin{bmatrix} \frac{\pi}{f_m} & 0 \\ -\frac{\pi}{f_m} & \frac{2\pi}{f_m} \end{bmatrix}$ | $\dfrac{2\pi^2}{f_m^2}$ | $\dfrac{1}{2} = 0.500$ (**省 50%**) |
+- **矩形采样 (Rectangular)** — 适用正方形 / 圆外接方频谱，$|\det V| = \dfrac{\pi^2}{f_m^2}$，相对采样密度比 **$1$（基准）**：
+
+  $$
+  U = \begin{bmatrix} 2f_m & 0 \\ 0 & 2f_m \end{bmatrix}, \qquad V = \begin{bmatrix} \frac{\pi}{f_m} & 0 \\ 0 & \frac{\pi}{f_m} \end{bmatrix}
+  $$
+
+- **六边形采样 (Hexagonal)** — 适用圆形 (Disk) 频谱，$|\det V| = \dfrac{2\pi^2}{\sqrt{3}f_m^2}$，相对密度比 $\dfrac{\sqrt{3}}{2} \approx 0.866$（**省 13.4%**）：
+
+  $$
+  U = \begin{bmatrix} \sqrt{3}f_m & 0 \\ -f_m & 2f_m \end{bmatrix}, \qquad V = \begin{bmatrix} \frac{2\pi}{\sqrt{3}f_m} & \frac{\pi}{\sqrt{3}f_m} \\ 0 & \frac{\pi}{f_m} \end{bmatrix}
+  $$
+
+- **交错/梅花采样 (Interlaced)** — 适用菱形 (Rhombus) 频谱，$|\det V| = \dfrac{2\pi^2}{f_m^2}$，相对密度比 $\dfrac{1}{2} = 0.500$（**省 50%**）：
+
+  $$
+  U = \begin{bmatrix} 2f_m & f_m \\ 0 & f_m \end{bmatrix}, \qquad V = \begin{bmatrix} \frac{\pi}{f_m} & 0 \\ -\frac{\pi}{f_m} & \frac{2\pi}{f_m} \end{bmatrix}
+  $$
 
 > [!TIP]
 > 富士经典的 **Super CCD** 传感器就把像素旋转 $45^\circ$ 排成近似六边形/蜂窝状阵列，在相同像素数下换取了更高的水平与垂直解析力。

@@ -72,6 +72,7 @@ $$
 周期噪声（如电网工频干扰、传感器条纹）在空间域遍布整幅图像，但在二维 FFT 幅度谱中表现为**远离原点的孤立共轭亮斑 (Impulse Spikes)**。
 
 标准消除流程：
+
 1. 对图像做 2D FFT 并中心化，观察对数幅度谱定位共轭噪声峰 $(u_k, v_k)$ 与 $(-u_k, -v_k)$；
 2. 构造**带阻滤波器 (Band-Reject)** 或更精准的**陷波滤波器 (Notch-Reject Filter)**（理想、巴特沃斯或高斯型，后者无振铃效应）将尖峰置零；
 3. 做 2D IFFT 回到空间域得到复原图像。
@@ -109,6 +110,7 @@ $$
 $$
 
 其中 $S_n(u,v)$ 和 $S_f(u,v)$ 分别是噪声与原图的功率谱；当功率谱未知时，常用可调常数 $K$ 近似信噪比倒数。
+
 - 当 $S_n = 0$（无噪）时，维纳滤波自动退化为理想逆滤波；
 - 当 $H(u,v) \to 0$ 时，分母被 $K$ 兜底，滤波增益平滑趋近于 $0$，彻底避免噪声爆炸。
 
@@ -142,12 +144,12 @@ $$
 \begin{bmatrix} x_1 \\ x_2 \\ 1 \end{bmatrix}
 $$
 
-| 变换类型 | 变换矩阵 |
-| :--- | :--- |
-| **平移 (Translation)** | $\begin{bmatrix} 1 & 0 & t_x \\ 0 & 1 & t_y \\ 0 & 0 & 1 \end{bmatrix}$ |
-| **缩放 (Scaling)** | $\begin{bmatrix} s_x & 0 & 0 \\ 0 & s_y & 0 \\ 0 & 0 & 1 \end{bmatrix}$ |
+| 变换类型                           | 变换矩阵                                                                                                 |
+| :--------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| **平移 (Translation)**             | $\begin{bmatrix} 1 & 0 & t_x \\ 0 & 1 & t_y \\ 0 & 0 & 1 \end{bmatrix}$                                  |
+| **缩放 (Scaling)**                 | $\begin{bmatrix} s_x & 0 & 0 \\ 0 & s_y & 0 \\ 0 & 0 & 1 \end{bmatrix}$                                  |
 | **逆时针旋转 (Rotation $\theta$)** | $\begin{bmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{bmatrix}$ |
-| **错切 (Shear)** | $\begin{bmatrix} 1 & s_h & 0 \\ s_v & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$ |
+| **错切 (Shear)**                   | $\begin{bmatrix} 1 & s_h & 0 \\ s_v & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$                                  |
 
 - **复合变换**：绕任意中心 $(\Delta x, \Delta y)$ 旋转 $\theta$，只需把三个矩阵串联：**先平移到原点 $\to$ 绕原点旋转 $\to$ 平移回原位**：
   $$M = T(\Delta x, \Delta y)\, R(\theta)\, T(-\Delta x, -\Delta y)$$
