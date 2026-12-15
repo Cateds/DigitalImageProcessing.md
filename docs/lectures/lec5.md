@@ -44,7 +44,11 @@ $$
 - **相位谱 $\phi(u,v)$** 携带图像的结构与边缘位置信息（互换两张图的幅度谱和相位谱，重建图像看起来更像提供**相位谱**的那一张）；
 - **对数压缩显示**：直流分量 $F(0,0)$ 往往比高频分量大几个数量级，直接线性显示几乎全是黑的（只有中心一个亮点），通常采用 $D(u,v) = c \log\big(1 + |F(u,v)|\big)$ 压缩动态范围以观察高频细节。
 
-### 核心性质（期末必考）
+![时域与频域信号分解对照](./assets/lec5-time-freq.png)
+
+![2D DFT 中心化对数幅度谱示例](./assets/lec5-dft-spectrum.png)
+
+### 核心性质（常见考点）
 
 1. **共轭对称性 (Conjugate Symmetry)**：实图像满足 $F(u,v) = F^*(-u,-v)$，因此幅度谱偶对称：
 
@@ -132,7 +136,7 @@ $$
 <details>
 <summary>例题（PPT 算例）：4×4 图像的 2D 哈达玛变换</summary>
 
-已知 $4\times 4$ 图像矩阵 $f$ 与归一化 4 阶哈达玛矩阵 $G = \frac{1}{2}H_4$：
+已知 $4\times 4$ 图像矩阵 $f$ 与归一化 4 阶哈达玛矩阵 $G = \frac{1}{2}H_4$，求其二维哈达玛变换 $H = G f G$：
 
 $$
 f = \begin{bmatrix}
@@ -148,6 +152,9 @@ G = \frac{1}{2} \begin{bmatrix}
 1 & -1 & -1 & 1
 \end{bmatrix}
 $$
+
+<details>
+<summary>参考解答</summary>
 
 先算 $G f$：
 
@@ -181,6 +188,8 @@ $$
 
 </details>
 
+</details>
+
 ## 卡洛变换 (KLT / PCA / Hotelling)
 
 DFT、DCT、WHT 的基函数都是固定的，与图像内容无关；**KLT (Karhunen–Loève Transform)** 则是**数据驱动 (Data-dependent)** 的统计最优变换。
@@ -210,6 +219,8 @@ DFT、DCT、WHT 的基函数都是固定的，与图像内容无关；**KLT (Kar
 - **MSE 最优降维**：只保留前 $K$ 个最大特征值对应的基向量做截断重建，均方误差精确等于丢弃的特征值之和：
   $$\epsilon_{\text{MSE}} = \sum_{i=K+1}^{MN} \lambda_i$$
 - **缺点**：基矩阵随数据变化（解码端必须额外传输基矩阵）、计算协方差与特征分解开销大、仅利用二阶统计量（高斯假设；高阶独立性需用 ICA）。
+
+![KLT / PCA 保留不同主成分数量 K 的人脸重建效果对比](./assets/lec5-klt-faces.png)
 
 ## 小波变换与多分辨率分析 (Wavelet / DWT)
 

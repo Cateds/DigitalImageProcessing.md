@@ -20,6 +20,8 @@ sidebar:
 - **视神经与视盘 (Optic Nerve / Blind Spot)** $\leftrightarrow$ 数据总线接口（视神经穿出处没有感光细胞，形成生理**盲点**）；
 - **大脑视觉皮层** $\leftrightarrow$ ISP / DSP 图像处理器。
 
+![人眼剖面结构示意图](./assets/lec2-eye-anatomy.png)
+
 ### 视杆细胞 vs. 视锥细胞
 
 视网膜上有两类截然不同的光感受器，分工非常明确：
@@ -46,9 +48,13 @@ sidebar:
 
 三种视锥细胞分别含有不同的视紫蓝质 (Iodopsins)，构成**三色视觉理论 (Trichromatic Theory)** 的生理基础；如果缺失其中一种或全部，就会出现二色视 (Dichromats) 或全色盲 (Monochromats)。
 
+![视杆与三种视锥细胞的光谱灵敏度响应曲线](./assets/lec2-cone-response.png)
+
 ### 仿生工程：Bayer 阵列与去马赛克
 
 数码相机的传感器本身只能测光强、不分辨颜色。为了用单块传感器拍出彩图，工程师在像素上方覆盖了一层**拜耳彩色滤光阵列 (Bayer Color Filter Array, CFA)**：
+
+![Bayer 彩色滤光阵列 3D 示意图](./assets/lec2-bayer-cfa.png)
 
 ```text
 G  R  G  R
