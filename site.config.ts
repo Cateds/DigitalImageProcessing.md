@@ -25,12 +25,12 @@ export default defineSiteConfig({
   sidebar: [
     {
       label: "Lectures",
-      description: "课堂讲义与核心推导",
+      description: "课堂讲义",
       autogenerate: { directory: "lectures" },
     },
     {
       label: "Papers",
-      description: "公式汇总与往年题知识点",
+      description: "公式汇总与往年题",
       autogenerate: { directory: "papers" },
     },
   ],
