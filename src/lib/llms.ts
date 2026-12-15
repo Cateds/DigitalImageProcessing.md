@@ -16,8 +16,10 @@ const DOCUMENT_EXTENSION = /\.(?:md|mdx)$/i;
 export function createLlmsIndex(
   graph: DocumentGraph,
   config: SiteConfig,
-  base: string,
 ): string {
+  const origin = config.origin.replace(/\/+$/, "");
+  const base = productionBase(config);
+  const absolute = (pathname: string) => `${origin}${withBase(pathname, base)}`;
   const lines = [
     `# ${config.title}`,
     "",
@@ -29,10 +31,10 @@ export function createLlmsIndex(
       const description = page.entry.data.description
         ? `: ${page.entry.data.description}`
         : "";
-      return `- [${page.title}](${withBase(page.pathname, base)})${description}`;
+      return `- [${page.title}](${absolute(page.pathname)})${description}`;
     }),
     "",
-    `- [Full course content](${withBase("/llms-full.txt", base)})`,
+    `- [Full course content](${absolute("/llms-full.txt")})`,
   ];
 
   return `${lines.join("\n")}\n`;
