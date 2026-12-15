@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, Moon, Search, Sun, ExternalLink } from "lucide-react";
+import { Moon, Search, Sun, ExternalLink } from "lucide-react";
 import { GlassLens } from "@/components/liquid-glass";
 import KineticGlassButton from "./KineticGlassButton";
 
@@ -35,18 +35,15 @@ export default function GlassTopbar({
   title,
   homeHref,
   nav,
-  showSidebarToggle = false,
 }: GlassTopbarProps) {
   const [isDark, setIsDark] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(
     () => nav.find((item) => item.active)?.href ?? null,
   );
-  const [hasSidebar, setHasSidebar] = useState(showSidebarToggle);
 
   useEffect(() => {
     const syncRoute = () => {
       setActiveHref(resolveActiveHref(nav, window.location.pathname));
-      setHasSidebar(Boolean(document.querySelector('[aria-label="课程目录"]')));
     };
     syncRoute();
     document.addEventListener("astro:page-load", syncRoute);
@@ -94,23 +91,19 @@ export default function GlassTopbar({
     window.dispatchEvent(new CustomEvent("dip:open-search"));
   };
 
-  const toggleSidebar = () => {
-    window.dispatchEvent(new CustomEvent("dip:toggle-sidebar"));
-  };
-
   return (
     <>
       <div className="progressive-blur-top" aria-hidden="true" data-pagefind-ignore />
 
       <header
-        className="fixed top-3 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none"
+        className="fixed top-2.5 sm:top-3 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none"
         data-pagefind-ignore
       >
-        <div className="mx-auto max-w-[1400px] h-[48px] flex items-center justify-between gap-3">
+        <div className="mx-auto max-w-[1400px] h-[44px] sm:h-[48px] flex items-center justify-between gap-3">
           {/* Left: Brand Lockup */}
           <a
             href={homeHref}
-            className="pointer-events-auto flex items-center gap-2.5 py-1.5 px-1 transition-opacity hover:opacity-80 min-w-0 shrink-0 no-underline"
+            className="pointer-events-auto flex items-center gap-2.5 py-1.5 px-1 transition-opacity hover:opacity-80 min-w-0 shrink no-underline"
           >
             <span
               aria-hidden="true"
@@ -126,12 +119,12 @@ export default function GlassTopbar({
               <span className="size-[4.5px] rounded-[1px] bg-[var(--md-primary)]/65" />
               <span className="size-[4.5px] rounded-[1px] bg-[var(--md-primary)]/85" />
             </span>
-            <span className="font-[family-name:var(--font-display)] font-semibold tracking-[-0.02em] text-[15.5px] text-[var(--md-on-surface)] truncate">
+            <span className="font-[family-name:var(--font-display)] font-semibold tracking-[-0.02em] text-[15px] sm:text-[15.5px] text-[var(--md-on-surface)] truncate">
               {title}
             </span>
           </a>
 
-          {/* Center: MD3 Neutral Nav Track at rest + Liquid Glass Travelling Lens in motion */}
+          {/* Center: MD3 Neutral Nav Track + Liquid Glass Travelling Lens (>= md) */}
           <nav
             aria-label="Primary navigation"
             className="hidden md:block pointer-events-auto"
@@ -179,17 +172,17 @@ export default function GlassTopbar({
             </div>
           </nav>
 
-          {/* Right: KineticGlassButton — 100% identical MD3 Neutral look at rest, Liquid Glass on hover/press */}
+          {/* Right: Desktop shows Search + Theme; Mobile stays minimal with Theme only (Search lives in bottom Dock) */}
           <div className="pointer-events-auto flex items-center gap-2 shrink-0">
             <KineticGlassButton
               size="sm"
               onClick={openSearch}
               aria-label="搜索讲义"
-              className="bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]"
+              className="hidden md:inline-flex bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]"
             >
               <Search className="size-3.5 text-[var(--md-on-surface-muted)]" />
-              <span className="hidden sm:inline text-[13px]">搜索</span>
-              <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 ml-0.5 text-[10.5px] font-mono rounded-full bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-muted)]">
+              <span className="text-[13px]">搜索</span>
+              <kbd className="inline-flex items-center px-1.5 py-0.5 ml-0.5 text-[10.5px] font-mono rounded-full bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-muted)]">
                 ⌘K
               </kbd>
             </KineticGlassButton>
@@ -201,16 +194,6 @@ export default function GlassTopbar({
               className="!px-2.5 !min-w-0 bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]"
               icon={isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
             />
-
-            {hasSidebar && (
-              <KineticGlassButton
-                size="sm"
-                aria-label="打开章节目录"
-                onClick={toggleSidebar}
-                className="lg:hidden !px-2.5 !min-w-0 bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]"
-                icon={<Menu className="size-4" />}
-              />
-            )}
           </div>
         </div>
       </header>

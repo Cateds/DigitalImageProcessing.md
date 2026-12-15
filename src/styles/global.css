@@ -3,11 +3,11 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 /* ==========================================================================
-   DIP.md — MD3 Neutral (Low-Saturation Monet) × Kinetic Liquid Glass
-   - Resting state: 100% unified MD3 Neutral tonal surfaces, zero visual
-     mismatch between static chrome and glass-powered controls.
-   - Interactive state: Liquid Glass physics (hover swell, press/pull,
-     travelling GlassLens) engages seamlessly on touch, hover, or drag.
+   DIP.md — MD3 Neutral (Single-Hue Low-Saturation Monet) × Liquid Glass
+   - Resting state: soft rounded MD3 Neutral tonal surfaces, unified across
+     static chrome and Liquid Glass controls.
+   - Interactive state: WebGL2 Liquid Glass physics (swell, press/pull,
+     sliding GlassLens) with smooth CSS transitions across breakpoints.
    ========================================================================== */
 
 :root {
@@ -37,7 +37,7 @@
   --md-secondary-container: #e4e7e7;
   --md-on-secondary-container: #1f2425;
 
-  /* Low-Saturation Monet Semantic Tones (Alerts / Accents) */
+  /* Restrained Semantic Tones (Callout Alerts Only) */
   --md-tertiary: #756b8a;
   --md-tertiary-container: #ece9f3;
   --md-on-tertiary-container: #332c44;
@@ -55,7 +55,6 @@
   --md-on-rose-container: #452425;
 
   --md-outline-variant: rgba(27, 30, 31, 0.09);
-  --md-outline-strong: rgba(27, 30, 31, 0.22);
 
   /* Shape Tokens */
   --shape-sm: 10px;
@@ -70,7 +69,7 @@
   --toc-width: 15rem;
   --content-width: 48rem;
 
-  /* Typography — aligned with Articles.md course notes family */
+  /* Typography */
   --font-display:
     "Newsreader", "Iowan Old Style", "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-sans:
@@ -126,7 +125,6 @@ html[data-theme="dark"] {
   --md-on-rose-container: #f0dbdc;
 
   --md-outline-variant: rgba(230, 233, 233, 0.09);
-  --md-outline-strong: rgba(230, 233, 233, 0.22);
 }
 
 /* ==========================================================================
@@ -149,6 +147,17 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+html[data-menu-open],
+html[data-search-open] {
+  overflow: hidden;
+}
+
+@media (max-width: 639px) {
+  :root {
+    --header-height: 64px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -186,20 +195,8 @@ html[data-theme="dark"] .monet-atmosphere {
 }
 
 /* ==========================================================================
-   Hero Editorial Dot-Grid & House-Style Low-Chroma Flowing Title Gradient
+   Low-Chroma Single-Hue Flowing Title Gradient & Hero Signal Motion
    ========================================================================== */
-
-.dip-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, var(--md-outline-strong) 1px, transparent 1px);
-  background-size: 15px 15px;
-  opacity: 0.45;
-  -webkit-mask-image: radial-gradient(80% 65% at 80% 34%, #000 8%, transparent 72%);
-  mask-image: radial-gradient(80% 65% at 80% 34%, #000 8%, transparent 72%);
-  pointer-events: none;
-}
 
 @keyframes monet-gradient-flow {
   from {
@@ -327,6 +324,27 @@ html[data-theme="dark"] .monet-atmosphere {
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 100%);
 }
 
+@keyframes dip-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dip-tab-in {
+  animation: dip-tab-in 210ms var(--ease-expressive) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dip-tab-in {
+    animation: none;
+  }
+}
+
 .md3-panel {
   background: var(--md-surface-container-low);
   border-radius: var(--shape-lg);
@@ -360,6 +378,12 @@ html[data-theme="dark"] .monet-atmosphere {
   outline-offset: 2px;
 }
 
+.dip-search-input:focus,
+.dip-search-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .skip-link {
   position: fixed;
   top: 12px;
@@ -380,7 +404,7 @@ html[data-theme="dark"] .monet-atmosphere {
 }
 
 /* ==========================================================================
-   Scholarly Markdown Prose (Clean MD3 Neutral, Zero Curved Left Hooks)
+   MD3 Neutral Scholarly Prose (Soft Rounded Surfaces, Zero Sharp Hooks)
    ========================================================================== */
 
 .dip-prose {
@@ -388,7 +412,6 @@ html[data-theme="dark"] .monet-atmosphere {
   font-size: 0.985rem;
   line-height: 1.82;
   word-wrap: break-word;
-  counter-reset: section;
 }
 
 .dip-prose > :first-child {
@@ -397,68 +420,34 @@ html[data-theme="dark"] .monet-atmosphere {
 
 .dip-prose h1 {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3.4vw, 2.55rem);
+  font-size: clamp(1.85rem, 3.4vw, 2.5rem);
   font-weight: 600;
   letter-spacing: -0.025em;
-  line-height: 1.24;
+  line-height: 1.22;
   color: var(--md-on-surface);
-  margin: 0 0 1.75rem;
-  padding-bottom: 1.1rem;
-  border-bottom: 1px dotted var(--md-outline-strong);
+  margin: 0 0 1.45rem;
 }
 
 .dip-prose h2 {
-  position: relative;
   font-family: var(--font-display);
-  font-size: 1.56rem;
+  font-size: clamp(1.32rem, 2.4vw, 1.52rem);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.018em;
   line-height: 1.32;
   color: var(--md-on-surface);
-  margin: 3.1rem 0 1rem;
-  padding-top: 1.35rem;
-  counter-increment: section;
-}
-
-.dip-prose h2::before {
-  content: "";
-  position: absolute;
-  inset: 0.45rem 0 auto;
-  height: 8px;
-  background:
-    linear-gradient(var(--md-primary), var(--md-primary)) 0 0 / 8px 8px no-repeat,
-    linear-gradient(var(--md-outline-strong), var(--md-outline-strong)) 0 3.5px / 100% 1px no-repeat;
-}
-
-.dip-prose h2::after {
-  content: counter(section, decimal-leading-zero);
-  position: absolute;
-  top: 0.5rem;
-  right: 0;
-  color: var(--md-on-surface-muted);
-  font: 500 10px/1 var(--font-mono);
-  letter-spacing: 0.16em;
+  margin: 2.6rem 0 0.95rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--md-outline-variant);
 }
 
 .dip-prose h3 {
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: clamp(1.1rem, 1.9vw, 1.22rem);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   line-height: 1.38;
   color: var(--md-on-surface);
-  margin: 2rem 0 0.7rem;
-}
-
-.dip-prose h3::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 10px;
-  border-radius: 1.5px;
-  background: var(--md-primary);
-  vertical-align: 0.08em;
+  margin: 1.9rem 0 0.65rem;
 }
 
 .dip-prose h4 {
@@ -511,14 +500,13 @@ html[data-theme="dark"] .monet-atmosphere {
   color: var(--md-on-surface-muted);
 }
 
-/* Editorial dashed blockquote aligned with RTComSys (zero curved AI hook) */
+/* Soft MD3 Neutral tonal blockquote — rounded container, zero left hook */
 .dip-prose blockquote {
-  margin: 1.4rem 0;
-  padding: 0.75rem 1.25rem;
+  margin: 1.35rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: 16px;
   border: 0;
-  border-left: 2px dashed var(--md-outline-strong);
-  border-radius: 0;
-  background: transparent;
+  background: var(--md-surface-container-low);
   color: var(--md-on-surface-variant);
 }
 
@@ -526,7 +514,7 @@ html[data-theme="dark"] .monet-atmosphere {
   margin-bottom: 0;
 }
 
-/* MD3 Neutral / Low-Saturation Monet Callouts — zero left hooks */
+/* MD3 Neutral Callouts — rounded tonal containers, zero left hooks */
 .dip-prose .markdown-alert {
   margin: 1.4rem 0;
   padding: 1rem 1.25rem;
@@ -623,6 +611,14 @@ html[data-theme="dark"] .dip-prose pre.astro-code span {
   border-radius: 16px;
   overflow: hidden;
   background: var(--md-surface-container-low);
+}
+
+@media (max-width: 639px) {
+  .dip-prose table {
+    display: block;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
 }
 
 .dip-prose th,

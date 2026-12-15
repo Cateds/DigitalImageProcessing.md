@@ -401,7 +401,10 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         const p = clamp(press.x, -0.12, 1.15)
         const pc = clamp(press.x)
         const frost = 1 - pc
-        const padX = 16
+        // Keep horizontal swell proportional on wide vertical lists so the lens stays refined
+        // and never overflows its canvas or parent sheet bounds.
+        const maxSwellX = vertical ? Math.min(mw.x * TRAVEL_W, 18) : mw.x * TRAVEL_W
+        const padX = Math.max(16, Math.ceil((maxSwellX / 2) * 1.2 + 12))
         // Room for the larger of the lens and its target: it may travel between sizes.
         const tall = Math.max(target.h, mh.x)
         const padTop = Math.round(tall * 0.3 + 6)
@@ -410,7 +413,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         // The optics follow the lens's own height, so they scale as it changes size.
         const unit = (mh.x / OPTION_UNITS) * s
         const swell = 1 + TRAVEL_H * p
-        const hx = (mw.x / 2) * (1 + TRAVEL_W * p) * s
+        const hx = (mw.x / 2 + (maxSwellX / 2) * p) * s
         const hy = (mh.x / 2) * swell * s
         const bevel = lerp(OPTION_UNITS * 0.42, 62 * OPTICS, pc)
         const pill = target.r === null
