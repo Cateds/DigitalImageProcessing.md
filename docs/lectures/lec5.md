@@ -48,7 +48,7 @@ $$
 
 ![2D DFT 中心化对数幅度谱示例](./assets/lec5-dft-spectrum.png)
 
-### 核心性质（常见考点）
+### 核心性质
 
 1. **共轭对称性 (Conjugate Symmetry)**：实图像满足 $F(u,v) = F^*(-u,-v)$，因此幅度谱偶对称：
 

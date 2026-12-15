@@ -188,7 +188,7 @@ Y &= 1 - B - u K_b, & K &= b K_b \qquad (0 \le u, b \le 1)
 \end{aligned}
 $$
 
-#### HSI 色彩空间（重点）
+#### HSI 色彩空间
 
 RGB 三个通道同时耦合了亮度和颜色信息，直接调对比度或滤波极易偏色。**HSI (Hue, Saturation, Intensity)** 把**亮度 $I$** 与**色度 $(H, S)$** 彻底解耦，既符合人类直觉，也方便只对亮度通道做灰度增强算法。
 

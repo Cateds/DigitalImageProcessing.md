@@ -39,7 +39,7 @@ $$
 
 ![通用图像压缩编解码模型框图](./assets/lec6-compression-model.png)
 
-## 无损编码方法（常见考点）
+## 无损编码方法
 
 ### 霍夫曼编码 (Huffman Coding)
 

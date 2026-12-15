@@ -8,7 +8,7 @@ sidebar:
 
 **数学形态学 (Mathematical Morphology)** 建立在集合论基础上，用一个小尺寸探针——**结构元 (Structuring Element, SE)** $B$——在图像集合 $A$ 上滑动探测，专门用于提取形状、骨架、边界和滤除特定尺度的结构噪点。
 
-## 集合基础与二值形态学（期末必考）
+## 集合基础与二值形态学
 
 给定集合 $A$ 与结构元 $B$（需明确标出**原点 Origin**）：
 
@@ -121,13 +121,16 @@ $$
    突出灰度剧烈变化的边界，类似无方向性的边缘检测。
 
    ![灰度形态学膨胀、腐蚀与形态学梯度提取边界效果对比](./assets/lec9-morph-gradient.png)
+
 3. **顶帽变换与底帽变换 (Top-Hat & Bottom-Hat)**：
+
    $$
    \begin{aligned}
    T_{\text{hat}}(f) &= f - (f \circ b) \qquad (\text{白顶帽：提取暗背景上的小亮目标}) \\[4pt]
    B_{\text{hat}}(f) &= (f \bullet b) - f \qquad (\text{黑底帽：提取亮背景上的小暗目标})
    \end{aligned}
    $$
+
    **光照不均校正神器**：当画面存在严重缓慢渐变阴影（如米粒图背景左暗右亮）导致全局阈值失效时，先用大于目标尺寸的圆盘做灰度开运算 $f \circ b$ 估算出纯背景光照图，再用原图减去它（即 **Top-Hat 变换**），即可一键拉平背景，随后直接用 Otsu 就能完美分割。
 
    ![米粒图像经白顶帽变换校正不均光照后的 Otsu 分割对比](./assets/lec9-tophat-rice.png)
