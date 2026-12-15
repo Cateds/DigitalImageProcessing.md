@@ -319,9 +319,16 @@ html[data-theme="dark"] .monet-atmosphere {
     transparent 100%
   );
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 100%);
+}
+
+/* Lightning CSS collapses unprefixed/prefixed duplicate declarations, so keep the
+   legacy WebKit fallback in a separate @supports rule instead of next to the standard one. */
+@supports not (backdrop-filter: blur(1px)) {
+  .progressive-blur-top {
+    -webkit-backdrop-filter: blur(12px);
+  }
 }
 
 @keyframes dip-tab-in {
