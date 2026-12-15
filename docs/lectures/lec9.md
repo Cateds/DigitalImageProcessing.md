@@ -119,6 +119,8 @@ $$
 2. **形态学梯度 (Morphological Gradient)**：
    $$g = (f \oplus b) - (f \ominus b)$$
    突出灰度剧烈变化的边界，类似无方向性的边缘检测。
+
+   ![灰度形态学膨胀、腐蚀与形态学梯度提取边界效果对比](./assets/lec9-morph-gradient.png)
 3. **顶帽变换与底帽变换 (Top-Hat & Bottom-Hat)**：
    $$
    \begin{aligned}
@@ -127,3 +129,5 @@ $$
    \end{aligned}
    $$
    **光照不均校正神器**：当画面存在严重缓慢渐变阴影（如米粒图背景左暗右亮）导致全局阈值失效时，先用大于目标尺寸的圆盘做灰度开运算 $f \circ b$ 估算出纯背景光照图，再用原图减去它（即 **Top-Hat 变换**），即可一键拉平背景，随后直接用 Otsu 就能完美分割。
+
+   ![米粒图像经白顶帽变换校正不均光照后的 Otsu 分割对比](./assets/lec9-tophat-rice.png)

@@ -89,6 +89,10 @@ $$
   - **局部统计阈值**：$T_{xy} = a\,\sigma_{xy} + b\,m_{xy}$（依据局部标准差和均值动态调整）；
   - **滑动平均阈值 (Moving Averages)**：沿“之”字形扫描线递推均值 $m(k+1) = m(k) + \frac{1}{n}(z_{k+1} - z_{k+1-n})$，取 $T = b\,m(k)$，非常适合文档扫描二值化。
 
+![光照不均场景下全局阈值与局部自适应阈值分割对比](./assets/lec8-variable-threshold.png)
+
+![滑动平均局部阈值用于文档扫描二值化效果对比](./assets/lec8-moving-average.png)
+
 ## 区域生长与聚类分割
 
 ### 区域生长 (Region Growing)
@@ -110,6 +114,8 @@ $$
 - **一阶微分**：Roberts、Prewitt、Sobel（找梯度局部极大值）；
 - **二阶微分**：拉普拉斯算子、**LoG (Laplacian of Gaussian / Marr–Hildreth)** 与 **DoG**（先高斯平滑抗噪再找过零点 Zero-Crossing）；
 - **Canny 算子**（最优边缘检测器）：高斯平滑 $\to$ 梯度幅值与方向 $\to$ **非极大值抑制 (NMS)** 细化为单像素边缘 $\to$ **双阈值滞后连接 (Hysteresis Thresholding)**。
+
+![Sobel、LoG（Marr–Hildreth）与 Canny 边缘检测算子效果对比](./assets/lec8-edge-detectors.png)
 
 ### 霍夫变换 (Hough Transform)
 
