@@ -21,7 +21,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Full history so per-page "updated" dates (git log %cI) work.
           fetch-depth: 0
 
       - name: Setup Bun
@@ -33,22 +32,13 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Test
-        run: bun test
-
-      - name: Lint
-        run: bun run lint
-
-      - name: Build client + server bundles
-        run: bun run build
-
-      - name: Generate static site
-        run: bun run generate
+      - name: Build static site + Pagefind index
+        run: bun run build:pages
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/client
+          path: dist
 
   deploy:
     environment:

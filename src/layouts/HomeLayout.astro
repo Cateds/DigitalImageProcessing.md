@@ -1,0 +1,97 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import siteConfig from "../../site.config";
+import { withBase } from "../config";
+import type { DocumentGraph, DocumentPage } from "../lib/documents";
+import HeroActions, { type HeroActionItem } from "../components/HeroActions";
+import DipHeroFigure from "../components/DipHeroFigure.astro";
+
+interface Props {
+  page: DocumentPage;
+  graph: DocumentGraph;
+}
+
+const { page } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const hero = page.entry.data.hero;
+
+const heroActions: HeroActionItem[] =
+  hero?.actions?.map((a, idx) => {
+    const rawHref = a.href ?? a.link ?? "/lectures/lec1/";
+    const isExternal = /^https?:\/\//.test(rawHref);
+    const cleanedHref = isExternal
+      ? rawHref
+      : withBase(rawHref.replace(/^\/DigitalImageProcessing\.md/, ""), base);
+    return {
+      label: a.label ?? a.text ?? "开始阅读",
+      href: cleanedHref,
+      primary: a.primary ?? (a.variant !== "minimal" && idx === 0),
+      external: isExternal,
+    };
+  }) ?? [
+    { label: "开始阅读", href: withBase("/lectures/lec1/", base), primary: true },
+    {
+      label: "GitHub",
+      href: "https://github.com/Cateds/DigitalImageProcessing.md",
+      primary: false,
+      external: true,
+    },
+  ];
+---
+
+<BaseLayout title={siteConfig.title} description={page.entry.data.description} currentPath="/">
+  <main
+    id="main-content"
+    class="mx-auto max-w-[1160px] px-5 sm:px-8 pb-24"
+    style="view-transition-name: dip-content;"
+  >
+    <!-- Stylized, uncluttered Hero aligned with RTComSys house style -->
+    <section
+      class="dip-hero relative pt-12 pb-14 sm:pt-16 sm:pb-18 lg:pt-20 lg:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+      data-pagefind-ignore
+    >
+      <div class="relative lg:col-span-6 space-y-5">
+        <div class="flex items-center gap-2 text-[10.5px] font-mono font-semibold tracking-[0.18em] uppercase text-[var(--md-primary)]">
+          <span class="size-[7px] rounded-[1.5px] bg-[var(--md-primary)]" aria-hidden="true"></span>
+          <span>DIP · DIGITAL IMAGE PROCESSING</span>
+        </div>
+
+        <div>
+          <h1
+            class="font-[family-name:var(--font-display)] hero-title-gradient text-[clamp(2.45rem,4.8vw,3.75rem)] font-semibold tracking-[-0.032em] leading-[1.04]"
+          >
+            Digital Image Processing
+          </h1>
+          <p
+            lang="zh-CN"
+            class="mt-5 pt-4 border-t border-dotted border-[var(--md-outline-strong)] font-[family-name:var(--font-display)] text-[clamp(1.4rem,2.3vw,1.85rem)] font-semibold tracking-[0.01em] text-[var(--md-on-surface)]"
+          >
+            {siteConfig.subtitle ?? "数字图像处理"}
+          </p>
+        </div>
+
+        <p class="text-[15px] leading-[1.78] text-[var(--md-on-surface-variant)] max-w-[54ch]">
+          {hero?.tagline ?? siteConfig.description}
+        </p>
+
+        <div class="pt-2">
+          <HeroActions client:load actions={heroActions} />
+        </div>
+      </div>
+
+      <div class="relative lg:col-span-6">
+        <DipHeroFigure />
+      </div>
+    </section>
+
+    <!-- Homepage Markdown directly on the clean Neutral canvas -->
+    <article
+      class="pt-10 border-t border-dotted border-[var(--md-outline-strong)] max-w-[var(--content-width)]"
+      data-pagefind-body
+    >
+      <div class="dip-prose">
+        <slot />
+      </div>
+    </article>
+  </main>
+</BaseLayout>

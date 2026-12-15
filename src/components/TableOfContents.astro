@@ -1,0 +1,69 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{items.length > 0 && (
+  <aside
+    aria-label="本页目录"
+    data-pagefind-ignore
+    class="hidden xl:block sticky top-[var(--header-height)] w-[var(--toc-width)] h-[calc(100vh-var(--header-height))] overflow-y-auto px-5 py-8 shrink-0"
+  >
+    <p class="text-[12px] font-semibold text-[var(--ink-tertiary)] mb-2.5">
+      本页大纲
+    </p>
+    <ul class="border-l border-[var(--hairline)] space-y-1 text-[13px] leading-snug" id="dip-toc-list">
+      {items.map((heading) => (
+        <li>
+          <a
+            href={`#${heading.slug}`}
+            data-toc-link={heading.slug}
+            class:list={[
+              "block py-1 -ml-px border-l-2 border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors",
+              heading.depth === 3 ? "pl-5" : "pl-3",
+            ]}
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
+  if (links.length > 0) {
+    const slugs = links.map((a) => a.dataset.tocLink!).filter(Boolean);
+    const targets = slugs
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const setActive = (slug: string) => {
+      for (const link of links) {
+        const active = link.dataset.tocLink === slug;
+        link.classList.toggle("border-[var(--monet-celadon)]", active);
+        link.classList.toggle("border-transparent", !active);
+        link.classList.toggle("text-[var(--monet-celadon-deep)]", active);
+        link.classList.toggle("dark:text-[var(--monet-celadon)]", active);
+        link.classList.toggle("font-medium", active);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible?.target.id) setActive(visible.target.id);
+      },
+      { rootMargin: "-84px 0px -68% 0px", threshold: 0 },
+    );
+
+    targets.forEach((el) => observer.observe(el));
+  }
+</script>

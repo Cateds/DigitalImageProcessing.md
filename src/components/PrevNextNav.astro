@@ -1,0 +1,46 @@
+---
+import type { DocumentPage } from "../lib/documents";
+import { withBase } from "../config";
+
+interface Props {
+  previous?: DocumentPage;
+  next?: DocumentPage;
+}
+
+const { previous, next } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+{(previous || next) && (
+  <nav
+    aria-label="上下篇切换"
+    data-pagefind-ignore
+    class="mt-12 pt-6 border-t border-[var(--hairline)] grid grid-cols-1 sm:grid-cols-2 gap-3"
+  >
+    {previous ? (
+      <a
+        href={withBase(previous.pathname, base)}
+        class="group rounded-[10px] frosted-card p-4 transition-colors hover:border-[var(--monet-celadon)]/45"
+      >
+        <span class="block text-xs font-mono text-[var(--ink-tertiary)] mb-1">← Previous</span>
+        <span class="block text-[14.5px] font-medium text-[var(--ink-primary)] group-hover:text-[var(--monet-celadon-deep)] dark:group-hover:text-[var(--monet-celadon)] transition-colors">
+          {previous.title}
+        </span>
+      </a>
+    ) : (
+      <div />
+    )}
+
+    {next && (
+      <a
+        href={withBase(next.pathname, base)}
+        class="group rounded-[10px] frosted-card p-4 sm:text-right transition-colors hover:border-[var(--monet-celadon)]/45"
+      >
+        <span class="block text-xs font-mono text-[var(--ink-tertiary)] mb-1">Next →</span>
+        <span class="block text-[14.5px] font-medium text-[var(--ink-primary)] group-hover:text-[var(--monet-celadon-deep)] dark:group-hover:text-[var(--monet-celadon)] transition-colors">
+          {next.title}
+        </span>
+      </a>
+    )}
+  </nav>
+)}

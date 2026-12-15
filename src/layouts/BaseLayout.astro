@@ -1,0 +1,99 @@
+---
+import "katex/dist/katex.min.css";
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import siteConfig from "../../site.config";
+import { withBase } from "../config";
+import GlassTopbar, { type TopbarNavItem } from "../components/GlassTopbar";
+import GlassSearchModal from "../components/GlassSearchModal";
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath: string;
+  showSidebarToggle?: boolean;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  currentPath,
+  showSidebarToggle = false,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const fullTitle = title === siteConfig.title ? title : `${title} · ${siteConfig.title}`;
+const canonical = new URL(withBase(currentPath, base), siteConfig.origin).toString();
+
+const navItems: TopbarNavItem[] = siteConfig.nav.map((item) => {
+  const href = item.external ? item.href : withBase(item.href, base);
+  const active =
+    !item.external &&
+    (item.href === "/"
+      ? currentPath === "/"
+      : currentPath.startsWith(item.href.replace(/\/[^/]+\/?$/, "/")));
+  return {
+    label: item.label,
+    href,
+    external: item.external,
+    active,
+  };
+});
+---
+
+<!doctype html>
+<html lang={siteConfig.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#376663" />
+    <meta data-pagefind-meta="title" content={title} />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg", base)} />
+    <link rel="canonical" href={canonical} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Noto+Serif+SC:wght@500;700&display=swap"
+    />
+    <title>{fullTitle}</title>
+    <ClientRouter />
+    <script is:inline>
+      (() => {
+        const applyTheme = () => {
+          try {
+            const saved = localStorage.getItem("dip-theme");
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            const theme = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+            document.documentElement.dataset.theme = theme;
+            document.documentElement.classList.toggle("dark", theme === "dark");
+          } catch {
+            // ignore storage errors
+          }
+        };
+        applyTheme();
+        document.addEventListener("astro:after-swap", applyTheme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="monet-atmosphere" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">跳到正文</a>
+
+    <GlassTopbar
+      client:load
+      transition:persist="dip-topbar"
+      title={siteConfig.title}
+      homeHref={withBase("/", base)}
+      nav={navItems}
+      showSidebarToggle={showSidebarToggle}
+    />
+
+    <div class="pt-[var(--header-height)]">
+      <slot />
+    </div>
+
+    <GlassSearchModal client:idle transition:persist="dip-search" base={base} />
+  </body>
+</html>

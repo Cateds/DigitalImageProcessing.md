@@ -1,0 +1,111 @@
+---
+import type { MarkdownHeading } from "astro";
+import BaseLayout from "./BaseLayout.astro";
+import GlassSidebar, { type SidebarGroupItem } from "../components/GlassSidebar";
+import GlassToc from "../components/GlassToc";
+import GlassPrevNext from "../components/GlassPrevNext";
+import { withBase } from "../config";
+import { findAdjacentPages, type DocumentGraph, type DocumentPage } from "../lib/documents";
+
+interface Props {
+  page: DocumentPage;
+  graph: DocumentGraph;
+  headings: MarkdownHeading[];
+}
+
+const { page, graph, headings } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const { previous, next } = findAdjacentPages(graph.orderedPages, page.id);
+const hasBodyH1 = headings.some((h) => h.depth === 1);
+
+const formattedDate = page.lastUpdated
+  ? new Intl.DateTimeFormat("zh-CN", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(page.lastUpdated)
+  : undefined;
+
+const sidebarGroups: SidebarGroupItem[] = graph.sidebar.map((node) => {
+  if (node.type === "group") {
+    return {
+      label: node.label,
+      description: node.description,
+      items: node.items
+        .filter((child): child is Extract<typeof child, { type: "page" }> => child.type === "page")
+        .map((child) => ({
+          id: child.page.id,
+          label: child.label,
+          href: withBase(child.page.pathname, base),
+        })),
+    };
+  }
+  return {
+    label: node.label,
+    items: [
+      {
+        id: node.page.id,
+        label: node.label,
+        href: withBase(node.page.pathname, base),
+      },
+    ],
+  };
+});
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.entry.data.description}
+  currentPath={page.pathname}
+  showSidebarToggle={true}
+>
+  <div class="mx-auto max-w-[1440px] flex items-start gap-2 sm:gap-4">
+    <GlassSidebar
+      client:load
+      transition:persist="dip-sidebar"
+      groups={sidebarGroups}
+      currentId={page.id}
+    />
+
+    <!-- Clean Content Layer: only main content crossfades while sidebar persists -->
+    <main
+      id="main-content"
+      class="min-w-0 flex-1 px-5 sm:px-9 lg:px-12 pt-6 pb-24"
+      style="view-transition-name: dip-content;"
+    >
+      <article class="mx-auto max-w-[var(--content-width)]" data-pagefind-body>
+        <div
+          class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-[var(--md-on-surface-muted)] tabular-nums"
+          data-pagefind-ignore
+        >
+          <span>{page.readingMinutes} min read</span>
+          <span>{page.wordCount.toLocaleString()} words</span>
+          {formattedDate && <span>Updated {formattedDate}</span>}
+        </div>
+
+        <div class="dip-prose">
+          {!hasBodyH1 && <h1>{page.title}</h1>}
+          <slot />
+        </div>
+
+        <GlassPrevNext
+          previous={
+            previous
+              ? { title: previous.title, href: withBase(previous.pathname, base) }
+              : undefined
+          }
+          next={
+            next
+              ? { title: next.title, href: withBase(next.pathname, base) }
+              : undefined
+          }
+        />
+      </article>
+    </main>
+
+    <GlassToc
+      client:load
+      headings={headings.map((h) => ({ depth: h.depth, slug: h.slug, text: h.text }))}
+    />
+  </div>
+</BaseLayout>
