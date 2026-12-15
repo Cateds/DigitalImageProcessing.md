@@ -73,7 +73,7 @@ export default function GlassToc({ headings }: GlassTocProps) {
       data-pagefind-ignore
       className="hidden xl:block sticky top-[calc(var(--header-height)+10px)] w-[var(--toc-width)] shrink-0 pr-4 pl-1 py-2"
     >
-      <div className="md3-panel p-4 max-h-[calc(100vh-var(--header-height)-32px)] overflow-y-auto overflow-x-visible">
+      <div className="md3-panel p-4 max-h-[calc(100vh-var(--header-height)-32px)] overflow-y-auto overflow-x-clip">
         <div className="flex items-center justify-between mb-2">
           <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--md-on-surface-muted)]">
             本页大纲
@@ -90,13 +90,16 @@ export default function GlassToc({ headings }: GlassTocProps) {
           />
         </div>
 
-        {/* Vertical Liquid Glass Lens over MD3 Neutral Highlight */}
-        <div
-          role="tablist"
-          aria-orientation="vertical"
-          data-glass-host=""
-          className="relative isolate space-y-0.5 text-[12.5px] leading-snug"
-        >
+        {/* Vertical Liquid Glass Lens over MD3 Neutral Highlight.
+            The lens canvas is an oversized absolute layer; clip it in a padded wrapper so it
+            cannot create scrollbars in the scrollable panel above while still having room to swell. */}
+        <div className="-m-4 overflow-clip p-4">
+          <div
+            role="tablist"
+            aria-orientation="vertical"
+            data-glass-host=""
+            className="relative isolate space-y-0.5 text-[12.5px] leading-snug"
+          >
           <GlassLens value={activeSlug} orientation="vertical" />
           {items.map((heading) => {
             const active = activeSlug === heading.slug;
@@ -126,6 +129,7 @@ export default function GlassToc({ headings }: GlassTocProps) {
               </a>
             );
           })}
+          </div>
         </div>
       </div>
     </aside>
