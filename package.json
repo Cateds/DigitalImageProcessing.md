@@ -12,7 +12,8 @@
     "check": "astro check",
     "typecheck": "astro sync && tsc --noEmit",
     "lint": "oxlint",
-    "fmt": "oxfmt"
+    "fmt": "oxfmt",
+    "export-pdf": "bun scripts/export-pdf.ts"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
@@ -42,6 +43,7 @@
     "oxfmt": "^0.66.0",
     "oxlint": "^1.81.0",
     "pagefind": "^1.5.0",
+    "playwright": "^1.52.0",
     "typescript": "^5.8.0"
   }
 }
