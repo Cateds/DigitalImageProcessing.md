@@ -8,9 +8,14 @@ export const OUTPUT_FILE = "DIP.pdf";
 export const SITE_TITLE = siteConfig.subtitle || siteConfig.title;
 export const SITE_SUBTITLE = siteConfig.title;
 export const SITE_KICKER = "UESTC4035 · Digital Image Processing";
-export const SITE_URL = `${siteConfig.origin.replace(/\/+$/, "")}/${siteConfig.repository.name}/`;
+const repository = siteConfig.repository;
+if (!repository) {
+  throw new Error("site.config.ts must define repository to export the PDF.");
+}
+
+export const SITE_URL = `${siteConfig.origin.replace(/\/+$/, "")}/${repository.name}/`;
 export const SITE_BASE = SITE_URL.replace(/\/+$/, "");
-export const GITHUB_URL = `https://github.com/${siteConfig.repository.owner}/${siteConfig.repository.name}`;
+export const GITHUB_URL = `https://github.com/${repository.owner}/${repository.name}`;
 export const AUTHOR_URL = "https://cateds.github.io/";
 export const AUTHOR_NAME = "Cateds";
 export const LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/";

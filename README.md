@@ -2,6 +2,10 @@
 
 > Lecture notes for Digital Image Processing & Application (UESTC4035) course @ 2026-2027 Autumn, Glasgow College, UESTC.
 
+**在线阅读 (GitHub Pages):** [https://cateds.github.io/DigitalImageProcessing.md/](https://cateds.github.io/DigitalImageProcessing.md/)
+
+**PDF 下载 (GitHub Releases):** [https://github.com/Cateds/DigitalImageProcessing.md/releases](https://github.com/Cateds/DigitalImageProcessing.md/releases)
+
 **GitHub 仓库:** [Cateds/DigitalImageProcessing.md](https://github.com/Cateds/DigitalImageProcessing.md)
 
 如果有帮助的话，欢迎在 GitHub 上给本项目点个 Star ⭐️

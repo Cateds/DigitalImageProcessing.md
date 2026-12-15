@@ -47,6 +47,8 @@ jobs:
 
       - name: Build site
         run: bun run build:astro
+        env:
+          ASTRO_DEPLOY_TARGET: ""
 
       - name: Generate PDF
         run: bun run export-pdf --skip-build
