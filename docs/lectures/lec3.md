@@ -1,177 +1,200 @@
-# Lec.3 用于开关电源转换的功率开关
-
-> **_Power Switches For Switching Power Conversion_**
->
-> Lecture @ 2026-3-31
-
-## 功率开关损耗
-
-理想的开关具有这样的特性：
-
-- 单向电流流动
-  - 当开关闭合时，电流可以流过，且是从输入端流向输出端的
-- 电压降为0
-  - 当开关闭合时，输入端和输出端之间的电压差为0
-- 电压/电流额定值无穷大
-  - 开关可以承受任意高的电压和电流，而不会损坏
-- 瞬间的开关通断
-  - 开关可以在瞬间从完全导通状态切换到完全断开状态，反之亦然
-
-![switch](lec3.assets/image.png)
-
-而在实际中，因为材料和工艺的限制，开关不可能完全满足上述理想特性，
-
-- 功率损耗
-  - 一部分由导通时开关上的电压压降引起
-  - 另一部分由非理想的导通时间引起
-  - 越小越好
-- 额定功率限制
-  - 一部分是输入电压/电流的限制
-  - 另一部分是输入电压/电流的变化率的限制
-  - 越大越好
-- 驱动电路
-  - 针对开关元件的特性设计的电路，用于控制开关的通断状态
-  - 越简单高效越好
-- 热管理
-  - 开关在工作过程中会产生热量，需要有效的散热措施来保持开关的温度在安全范围内
-  - 越可靠越好
-
+---
+title: 图像数字化：采样、量化与半色调
+sidebar:
+  order: 3
 ---
 
-一个通用的功率开关损耗应该是这样的：
+> Chapter 3: Image Digitalization
 
-![power loss](lec3.assets/image-1.png)
+连续图像的数字化包含两步：**采样 (Sampling)** 将空间坐标 $(x,y)$ 离散为网格 $(m,n)$，**量化 (Quantization)** 将连续幅值 $f$ 离散为有限整数级 $I$。
 
-其中，包括导通 (Turn-On)、关断 (Turn-Off)、以及维持开关状态 (On-State) 的损耗。
+## 数字表示、存储与质量评价
 
-更具体来说，在导通阶段，开关从完全断开状态切换到完全导通状态，电压从输入电压降到0，电流从0升高到负载电流。在这个过程中，开关同时承受较高的电压和电流，因此会产生较大的功率损耗。
+### 像素深度与存储量
+
+若图像尺寸为 $M = 2^m$、$N = 2^n$，灰度级数为 $G = 2^k$（即**像素深度 / 位深**为 $k\text{ bit}$），则无压缩存储空间为：
 
 $$
-\begin{aligned}
-  P_s &= \frac{1}{2} V_d I_o f_s (t_\mathrm{on} + t_\mathrm{off}) \\
-  P_\mathrm{on} &= V_\mathrm{on} I_o \frac{t_\mathrm{on}}{T_s} = V_\mathrm{on} I_o f_s t_\mathrm{on} \\
-  P_\mathrm{total} &= P_s + P_\mathrm{on}
-\end{aligned}
+\text{Bytes} = \frac{M \cdot N \cdot k}{8} = 2^{m + n - 3} \cdot k
 $$
 
-这里的 $P_s$ 是开关损耗，$P_\mathrm{on}$ 是导通损耗，$P_\mathrm{total}$ 是总损耗。$V_d$ 是输入电压，$I_o$ 是负载电流，$f_s$ 是开关频率，$t_\mathrm{on}$ 和 $t_\mathrm{off}$ 分别是开关的导通时间和关断时间，$T_s$ 是开关周期。
+常见格式里，24-bit 真彩色 (True-color RGB) 每通道 8 bit，可表示 $(2^8)^3 = 16{,}777{,}216$ 种颜色；32-bit ARGB 则多了一个 Alpha 透明度通道。
 
-根据这个式子，寄生电容更小，电压变化更快，则导通和关断时间更短，开关损耗更小。开关效率越高，则压降越小，导通损耗越小。
+### 图像质量评价 (IQA)
 
-## 功率开关分类
+评价一幅处理/数字化后的图像好不好，通常分两个维度：**保真度 (Fidelity)**（和原图有多像）和**可懂度 (Intelligibility)**（关键信息还能不能认出来）。
 
-为了实现预期的优秀性质，特定元件的选择是必要的。常见的一个功率开关的选择是使用半导体晶体管开关，更具体来说是三极管。
+- **主观评价**：人工打分，课程采用 6 级量表（6 极好 Excellent、5 良好 Fine、4 尚可 Passable、3 勉强 Marginal、2 较差 Inferior、1 不可用 Unusable）。
+- **客观评价**：
+  - 模拟图像归一化互相关：
 
-三极管作为放大器时工作在放大区，作为开关时工作在饱和区。在饱和区中，三极管有着较低的导通电压和较高的电流承载能力，因此适合用作功率开关。
+    $$
+    K = \frac{\iint f(x,y)\hat{f}(x,y)\,\mathrm{d}x\,\mathrm{d}y}{\iint f^2(x,y)\,\mathrm{d}x\,\mathrm{d}y}
+    $$
 
-在经过特定的制造工艺后，三极管可以被设计接近于理想开关的特性，快速、高效、易于驱动。
+  - 数字图像**均方根误差 (RMSE)**（可先经过模拟人眼对数响应的非线性变换 $Q[f] = K_1 \log_b[K_2 + K_3 f(i,j)]$）：
 
-![transistor](lec3.assets/image-2.png)
+    $$
+    e_{\text{rms}} = \sqrt{\frac{1}{MN}\sum_{i=0}^{N-1}\sum_{j=0}^{M-1}\Big(Q[f(i,j)] - Q[\hat{f}(i,j)]\Big)^2}
+    $$
 
----
+  - **均方信噪比 ($\text{SNR}_{\text{ms}}$)** 与 $\text{SNR}_{\text{rms}}$：
 
-我们通常可以通过这么几种方式来分类开关，首先是可控性，也就是开关的导通状态是否可以被外部信号控制：
+    $$
+    \begin{aligned}
+    \text{SNR}_{\text{ms}} &= \frac{\sum_{i}\sum_{j} Q[\hat{f}(i,j)]^2}{\sum_{i}\sum_{j} \big(Q[\hat{f}(i,j)] - Q[f(i,j)]\big)^2} \\[6pt]
+    \text{SNR}_{\text{rms}} &= \sqrt{\text{SNR}_{\text{ms}}}
+    \end{aligned}
+    $$
 
-- **可控性**
-  - 几乎不可控
-    - 功率二极管
-      - 只能单向导通，无法控制导通状态
-  - 半可控
-    - 晶闸管 (Thyristor)
-      - 可以通过触发信号控制导通，但无法控制关断
-  - 完全可控
-    - 大功率晶体管 (GTR)
-    - 金属氧化物半导体场效应晶体管 (MOSFET)
-    - 绝缘栅双极型晶体管 (IGBT)
-    - 可关断晶闸管 (GTO)
+### 采样率 vs. 量化比特的权衡
 
-之后是驱动方式，也就是开关的导通状态是通过电压还是电流来控制：
+在总比特预算有限时，空间分辨率和灰度级数如何分配取决于图像内容：
+- **量化级数不足**：在灰度平缓过渡区域（例如人脸、天空）会出现明显的阶梯状**伪轮廓 (False Contours)**；
+- **采样率不足**：细节丰富的区域（例如文字、密集纹理）会出现马赛克与**棋盘效应 (Checkerboard Effect)**。
 
-- **驱动方式**
-  - 电压驱动
-    - 金属氧化物半导体场效应晶体管 (MOSFET)
-    - 绝缘栅双极晶体管 (IGBT)
-    - MOS 控制的晶闸管 (MCT)
-  - 电流驱动
-    - 大功率晶体管 (GTR)
-    - 可关断晶闸管 (GTO)
-    - 晶闸管 (Thyristor)
+因此，**细节少、渐变多的图**优先保量化位深；**细节多、边缘密的图**优先保空间采样率。
 
-> 通常，电压驱动的开关有着更高的输入阻抗，对应的有更低的输入功率，输入电路简单，工作频率高
->
-> 而电流驱动的开关因为有电导调制效应，导通电压更低，导通损耗低，工作频率低，所需的驱动功率较大，输入电路复杂
+## 二维采样定理与重建
 
-然后是材料自身的性质，例如载流子类型：
+### 矩形采样与二维奈奎斯特准则
 
-- **载流子**
-  - 单极型 (多数载流子)
-    - MOSFET
-    - 肖特基二极管 (Schottky Diode)
-  - 双极型 (少数载流子)
-    - GTR
-    - 晶闸管
-    - GTO
-  - 混合型
-    - IGBT
-    - MCT
+用二维梳状函数 $\operatorname{comb}(x, y, \Delta x, \Delta y) = \sum_{m}\sum_{n}\delta(x - m\Delta x,\ y - n\Delta y)$ 对连续图像 $f(x,y)$ 采样：
 
-除了通过器件本身的性质来分类的方法，还有按照参数等级来分类的方法，例如：
+$$
+f_s(x,y) = f(x,y) \cdot \operatorname{comb}(x,y,\Delta x,\Delta y)
+$$
 
-- **等级**
-  - 电压等级
-  - 电流等级
-  - 开关频率
-- **材料**
-  - 硅 (Si, Silicon)
-  - 碳化硅 (SiC, Silicon Carbide)
-  - 氮化镓 (GaN, Gallium Nitride)
-- **封装**
-  - 高压集成电路 (HVIC, High Voltage Integrated Circuit)
-  - 智能功率集成电路 (SPIC, Smart Power Integrated Circuit)
-  - 智能功率模块 (IPM, Intelligent Power Module)
+由傅里叶变换的卷积性质，空间域乘以冲激串等价于频域周期延拓：
 
----
+$$
+F_s(u,v) = \frac{1}{\Delta x \Delta y} \sum_{k=-\infty}^{\infty}\sum_{l=-\infty}^{\infty} F\!\left(u - \frac{k}{\Delta x},\ v - \frac{l}{\Delta y}\right)
+$$
 
-更具体的例子是，这是几种基本的晶体管的性质的比较
+若原图是带限信号（最高空间频率满足 $|u| \le f_{m,x},\ |v| \le f_{m,y}$），要让延拓后的频谱互不重叠，采样频率 $f_{s,x} = 1/\Delta x$、$f_{s,y} = 1/\Delta y$ 必须满足**二维奈奎斯特采样定理 (2D Nyquist Criterion)**：
 
-![comparison](lec3.assets/image-3.png)
+$$
+f_{s,x} > 2 f_{m,x}, \qquad f_{s,y} > 2 f_{m,y}
+$$
 
-他们有着不同的性质，比如大电流承载能力，驱动能力，载流子区别以及工作频率等，这些性质决定了他们在不同的应用场景中的适用性。
+若欠采样，相邻周期频谱发生混叠，会产生**混叠误差 (Aliasing Error)**，在视觉上表现为典型的**摩尔纹 (Moiré Patterns)**。
 
-## 功率开关的发展
+### 理想重建与工程局限
 
-功率开关器件的突破和演进标志着电力电子技术的发展历程。其发展从几乎不受控的二极管、晶闸管到完全受控的 GTO， GTR， MOSFET， IGBT，再到现在的 SiC 和 GaN 等宽禁带半导体器件，每一次技术的进步都极大地推动了电力电子系统的性能提升和应用范围的扩展。
+满足采样定理时，在频域乘以矩形理想低通滤波器：
 
-![switches](lec3.assets/image-4.png)
+$$
+H(u,v) = \begin{cases} \Delta x \Delta y, & |u| \le \frac{1}{2}f_{s,x} \text{ 且 } |v| \le \frac{1}{2}f_{s,y} \\ 0, & \text{其他} \end{cases}
+$$
 
-功率电子器件被广泛应用在不同的领域中，涵盖不同的功率频率和功率等级。二者呈现出一个权衡的关系，随着功率等级的增加，频率通常会降低，反之亦然。
+对应空间域用二维 $\operatorname{sinc}$ 函数做卷积插值 $h(x,y) = \operatorname{sinc}(f_{s,x}x)\operatorname{sinc}(f_{s,y}y)$ 即可无损恢复原图。但工程上无法真正实现理想重建，原因有三：
+1. 真实物理图像往往不是严格带限的（采样前需加光学/模拟抗混叠低通滤波）；
+2. 理想 $\operatorname{sinc}$ 核支撑域无限长且衰减缓慢，物理上不可实现；
+3. 实际传感器像素存在有限孔径尺寸，本身会平滑掉一部分高频细节。
 
-![application](lec3.assets/image-5.png)
+## 非矩形采样网格与采样效率
 
-未来发展的方向则是更高效、高功率、更快、更智能的功率开关。
+矩形采样并不是最省点的方案——如果图像的二维频谱支撑域不是正方形（例如各向同性图像的频谱是**圆形**，或某些场景下呈**菱形**），用矩形网格平铺频域会留下大片空白浪费。
 
-比如集成门极换流晶闸管 (IGCT, Integrated Gate-Commutated Thyristor)，它结合了晶闸管的高电流承载能力和 MOSFET 的快速开关特性，适用于高功率、高频率的应用场景。
+### 采样矩阵与倒易格矢
 
-![IGCT](lec3.assets/image-6.png)
+广义周期采样网格由空间采样矩阵 $V = [\vec{v}_1,\ \vec{v}_2]$ 生成，样点位置为 $\vec{r}_{mn} = m\vec{v}_1 + n\vec{v}_2$；对应的频域周期延拓由周期矩阵 $U = [\vec{u}_1,\ \vec{u}_2]$ 决定，满足对偶关系：
 
-以及 GaN 和 SiC 等宽禁带半导体器件，它们具有更高的击穿电压、更快的开关速度和更低的导通损耗，适用于高频率、高效率的应用场景。
+$$
+U^T V = 2\pi I \qquad (\text{角频率约定})
+$$
 
-## 典型的功率开关
+**采样密度 (Sampling Density)** 即单位面积内的采样点数：
 
-有几种常用的电子器件可以用来切换相当可观的功率传输，并且是之后课程的重点。他们分别是：
+$$
+\text{S.D.} = \frac{1}{|\det V|} = \frac{|\det U|}{4\pi^2}
+$$
 
-- 电力二极管 (Power Diode)
-- 晶闸管 (Thyristor)
-- 可关断晶闸管 (Gate Turn-Off Thyristor, GTO)
-- 双向晶闸管 (Triode for alternating current, TRIAC) & 固态继电器 (Solid State Relay, SSR)
-- MOSFET
-- 大功率晶体管 (Giant Transistor, GTR)
-- 绝缘栅极双极型晶体管 (Insulated Gate Bipolar Transistor, IGBT)
+想在无混叠前提下尽量少采点，等价于**让频域的延拓图形贴得尽可能紧（最小化 $|\det U|$，最大化 $|\det V|$）**。
 
-而在具体的场景中，选择哪一个，则是需要考虑更具体的使用场景，如
+### 三种经典采样方案对比
 
-- 需要多少控制能力 => **可控性**
-- 导通时电压会下降多少 => **导通电阻**
-- 关闭时可以阻断多少电压 => **额定电压**
-- 能够承受多少电流 => **额定电流**
-- 开关需要多少时间 => **开关频率**
+设基带频谱最大半径为 $f_m$：
+
+| 采样方式 | 适用频谱形状 | 频域周期矩阵 $U$ | 空间采样矩阵 $V$ | $\|\det V\|$ | 相对矩形采样密度比 |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| **矩形 (Rectangular)** | 正方形/圆外接方 | $\begin{bmatrix} 2f_m & 0 \\ 0 & 2f_m \end{bmatrix}$ | $\begin{bmatrix} \frac{\pi}{f_m} & 0 \\ 0 & \frac{\pi}{f_m} \end{bmatrix}$ | $\dfrac{\pi^2}{f_m^2}$ | $1$ (基准) |
+| **六边形 (Hexagonal)** | 圆形 (Disk) | $\begin{bmatrix} \sqrt{3}f_m & 0 \\ -f_m & 2f_m \end{bmatrix}$ | $\begin{bmatrix} \frac{2\pi}{\sqrt{3}f_m} & \frac{\pi}{\sqrt{3}f_m} \\ 0 & \frac{\pi}{f_m} \end{bmatrix}$ | $\dfrac{2\pi^2}{\sqrt{3}f_m^2}$ | $\dfrac{\sqrt{3}}{2} \approx 0.866$ (**省 13.4%**) |
+| **交错/梅花 (Interlaced)** | 菱形 (Rhombus) | $\begin{bmatrix} 2f_m & f_m \\ 0 & f_m \end{bmatrix}$ | $\begin{bmatrix} \frac{\pi}{f_m} & 0 \\ -\frac{\pi}{f_m} & \frac{2\pi}{f_m} \end{bmatrix}$ | $\dfrac{2\pi^2}{f_m^2}$ | $\dfrac{1}{2} = 0.500$ (**省 50%**) |
+
+> [!TIP]
+> 富士经典的 **Super CCD** 传感器就把像素旋转 $45^\circ$ 排成近似六边形/蜂窝状阵列，在相同像素数下换取了更高的水平与垂直解析力。
+
+## 量化理论
+
+量化把连续幅值区间 $[z_0, z_k]$ 用一组**判决电平 (Decision Levels)** $z_0 < z_1 < \dots < z_k$ 划成 $k$ 个子区间 $\Delta_i = z_{i+1} - z_i$，每个区间内的所有值都映射到一个代表值——**重建电平 / 量化电平 (Reconstruction Levels)** $q_i$。
+
+按结构可分为：均匀 vs. 非均匀、对称 vs. 非对称、有记忆 vs. 无记忆、标量量化 vs. 矢量量化。
+
+### 均方误差最优标量量化器 (Lloyd-Max Quantizer)
+
+记输入像素灰度的概率密度函数为 $p(z)$，量化均方误差 (MSE) 为：
+
+$$
+\epsilon^2 = E\big[(z - Q(z))^2\big] = \sum_{i=0}^{k-1} \int_{z_i}^{z_{i+1}} (z - q_i)^2\, p(z)\,\mathrm{d}z
+$$
+
+分别对 $q_i$ 和 $z_i$ 求偏导并令其为零，得到 **Lloyd-Max 最优量化器**的两条充要条件：
+
+1. **质心条件 (Centroid Condition)**——重建电平必须位于当前区间的概率质心：
+   $$
+   \frac{\partial \epsilon^2}{\partial q_i} = 0 \implies \boxed{q_i = \frac{\int_{z_i}^{z_{i+1}} z\,p(z)\,\mathrm{d}z}{\int_{z_i}^{z_{i+1}} p(z)\,\mathrm{d}z}}
+   $$
+2. **中点条件 (Nearest-Neighbor / Midpoint Condition)**——判决边界必须位于相邻重建电平的正中点：
+   $$
+   \frac{\partial \epsilon^2}{\partial z_i} = 0 \implies \boxed{z_i = \frac{q_{i-1} + q_i}{2}}
+   $$
+
+直觉很清楚：**像素分布密集的灰度区间，划得越细越好；稀疏的区间可以划宽一些**。实际求解时通常在两个条件之间交替迭代直至收敛。
+
+#### 特例：均匀量化 (Uniform Quantization)
+
+当 $p(z) = \frac{1}{z_k - z_0}$ 为均匀分布时，Lloyd-Max 退化为均匀量化：步长 $L = \frac{z_k - z_0}{k}$，重建电平 $q_i = \frac{z_i + z_{i+1}}{2}$，此时量化噪声方差为经典结论：
+
+$$
+\epsilon^2 = \frac{L^2}{12}
+$$
+
+### 矢量量化 (Vector Quantization, VQ)
+
+标量量化每次只处理单个像素，忽略了相邻像素间的强相关性。**矢量量化 (VQ)** 把 $M$ 个像素（例如一个小图像块）打包成 $M$ 维向量 $X$，在预先训练好的有限**码本 (Codebook)** $\{C_1, C_2, \dots, C_N\}$ 中找距离最近的码字来代替它：
+
+$$
+Q(X) = C_i \iff i = \arg\min_j d(X, C_j)
+$$
+
+这些最近邻区域把 $M$ 维空间分割成若干 **Voronoi 区域**。常用失真度量包括 MAE ($L_1$)、MSE ($L_2$)、一般 $L_p$ 范数以及切比雪夫距离 ($L_\infty$)。
+
+## 半色调与抖动技术
+
+报纸印刷或黑白热敏打印机每个点只能输出“有墨 / 无墨”（1-bit 二值），却能让人眼看出丰富的灰度层次——这靠的是**半色调 (Halftoning)**：**用空间分辨率换取主观灰度级数**（利用人眼的低通特性，把密集的黑白微点自动平均成灰色）。实现上既可以调墨点大小 (PWM)，也可以调墨点间距 (FM)。
+
+### 有序抖动 (Ordered Dithering)
+
+直接对灰度图做固定阈值二值化会产生严重的伪轮廓。**有序抖动**的做法是把一个小尺寸的**抖动矩阵 (Dither Matrix)** $D^k$（例如 $4\times 4$ 矩阵 $D^4$ 或 $45^\circ$ 网屏矩阵 $H_2$）周期性平铺到整幅图像上，用对应位置的矩阵元素作为逐像素阈值。这样能把低频量化误差打散到高频，视觉上远比固定阈值自然。
+
+### 误差扩散 (Error Diffusion)
+
+有序抖动虽然快，但仍可能留下轻微的周期网格纹理。**误差扩散**则在光栅扫描逐像素二值化时，把当前像素产生的量化误差 $e(m,n) = f_{\text{mod}}(m,n) - b(m,n)$ 按权重分摊给周围**尚未处理**的邻居像素：
+
+$$
+d(m,n) = \frac{\sum_{i,j} \alpha_{ij}\, e(m - i,\, n - j)}{\sum_{i,j} \alpha_{ij}}
+$$
+
+这样局部区域的平均灰度被严格守恒。课程中展示的 **Jarvis–Judice–Ninke (JJN)** 12 邻域扩散核为（`*` 表示当前像素位置，误差向右下方扩散）：
+
+$$
+\frac{1}{48}
+\begin{bmatrix}
+\cdot & \cdot & * & 7 & 5 \\
+3 & 5 & 7 & 5 & 3 \\
+1 & 3 & 5 & 3 & 1
+\end{bmatrix}
+$$
+
+相比有序抖动，误差扩散（如 Floyd–Steinberg 或 JJN）能彻底消除周期网格感，边缘和细节保留度极高，代价是串行依赖导致计算略慢。

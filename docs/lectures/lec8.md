@@ -1,262 +1,116 @@
-# Lec.8 DC-DC 开关变换器 - II : Boost 变换器 & Buck-Boost 变换器
-
-> **_Switched Mode DC-DC Converters - 2: Boost Converter, Buck-Boost Converter_**
->
-> Lecture @ 2026-5-11
-
-## Boost 变换器
-
-### 电路原理
-
-Boost 变换器的电路图如下所示：
-
-![boost circuit](lec8.assets/image.png)
-
-Boost 是一个升压变换器，用于将较小的输入电压 $V_{in}$ 转换成较大的输出电压 $V_{out}$。Boost 变换器的工作原理如下：
-
-假设电路工作在连续模式，也就是电流始终在电感器中流动。在理想情况下，也就是二极管没有压降，电感没有内阻
-
-- 当开关闭合时
-  - 电容 $C$ 上的电压 (稳态工作时为 $V_{out}$) 使二极管工作在反向偏置状态，视为没有导通。
-  - 电感器在包含电源的闭合回路中，因此电感器中的电流 $i_L$ 以恒定的速率增加，电感器中储存的能量也增加。也就是电感器被充电。
-  - 此时电感器的极性是 $V_{in}$ 的正极连接到电感器的正极，负极连接到电感器的负极。
-- 接着，当开关断开时
-  - 电感器试着维持电流流动，放电，极性反转，电压上升，直到电源和电感器的总电压大小大于电容器上的电压 $V_{out}$，二极管导通，电流流过二极管进入电容器，电感器中的能量被转移到电容器中。
-
-在整个循环过程中，各个参数是这样变化的
-
-![characteristics](lec8.assets/image-1.png)
-
-开关定时开启和关断，对应电感器的极性变化、电感器的电流变化方向、二极管的导通状态变化等。
-
-### 输入输出关系
-
-因为电感电压的积分等于电感的磁链的变化关系，我们可以得到在一个周期内电感器两端的电压积分为零。这是稳态工作时的条件。也就是说
-
-$$
-\begin{aligned}
-  \int_0^T V_L(t) dt &= 0 \\
-  \int_0^{t_{on}} V_{in} dt + \int_{t_{on}}^T (V_{in} - V_{out}) dt &= 0 \\
-  V_{in} - V_{out} &= - V_{out} D \\
-  V_{in} &= V_{out} (1 - D) \\
-  V_{out} &= \frac{V_{in}}{1 - D}
-\end{aligned}
-$$
-
-因此，输入和输出电压的关系为 $V_{out} = \frac{V_{in}}{1 - D}$，其中 $D$ 是占空比。
-
+---
+title: 图像分割
+sidebar:
+  order: 8
 ---
 
-![circuit net zero](lec8.assets/image-2.png)
+> Chapter 8: Image Segmentation
 
-类似地，我们也可以通过每个周期结束后通过电感的电流大小应该保持不变来分析输入输出关系。具体的等量关系是
+**图像分割 (Image Segmentation)** 将图像区域 $R$ 划分为若干互不重叠的子区域 $R_1, R_2, \dots, R_n$，形式化定义满足五条公理：
 
-$$
-v_L = L \frac{d i_L}{dt} \Rightarrow \frac{di_L}{dt} = \frac{v_L}{L}
-$$
+1. **完备性**：$\bigcup_{i=1}^{n} R_i = R$；
+2. **连通性**：每个 $R_i$ 内部是连通区域；
+3. **互斥性**：$R_i \cap R_j = \emptyset\ (\forall i \neq j)$；
+4. **一致性**：区域内满足同一逻辑谓词 $Q(R_i) = \text{TRUE}$；
+5. **极大性**：任意相邻两区域合并后不再一致，$Q(R_i \cup R_j) = \text{FALSE}$。
 
-接着考虑通断两个状态下的电流变化
+## 像素邻域与连通性（高频考点）
 
-$$
-\begin{aligned}
-  \frac{\Delta i_{L\ closed}}{t_{on}} = \frac{V_{in}}{L} &\Rightarrow \Delta i_{L \ closed} = \frac{V_{in} t_{on}}{L} \\
-  \frac{\Delta i_{L\ open}}{T - t_{on}} = \frac{V_{in} - V_{out}}{L} &\Rightarrow \Delta i_{L \ open} = \frac{(V_{in} - V_{out})(T - t_{on})}{L}
-\end{aligned}
-$$
+设前景像素值集合为 $V$（例如二值图中 $V = \{1\}$），像素 $p(x,y)$ 的三种基本邻域：
+- **4-邻域 $N_4(p)$**：上下左右 4 个直接邻居；
+- **对角邻域 $N_D(p)$**：四个斜角邻居；
+- **8-邻域 $N_8(p)$**：$N_4(p) \cup N_D(p)$。
 
-根据等量关系，有
+由此定义三种**邻接性 (Adjacency)**（前提：$p, q \in V$）：
+- **4-邻接**：$q \in N_4(p)$；
+- **8-邻接**：$q \in N_8(p)$；
+- **m-邻接 (Mixed Adjacency)**：$q \in N_4(p)$，**或者** $q \in N_D(p)$ 且 $N_4(p) \cap N_4(q) \cap V = \emptyset$（即优先走直线，只有直线不通时才允许走斜线，彻底消除 8-邻接中的多路径歧义）。
 
-$$
-\Delta i_L = \Delta i_{L\ closed} + \Delta i_{L\ open} = 0
-$$
-
-带入，可以得到
-
-$$
-V_{out} = V_{in} \frac{T}{T-t_{on}} \Rightarrow V_{out} = \frac{V_{in}}{1 - D}
-$$
-
-也就得到了相同的输入输出关系 $V_{out} = \frac{V_{in}}{1 - D}$。
-
-### 电感电流
-
-类似地，假设 Boost 变换器是一个理想电路，也就是输入输出功率相等 $P_{in} = P_{out}$，可以得到
-
-$$
-\begin{aligned}
-  V_{in} I_{L,avg} &= V_{out} I_{out} \\
-  V_{in} I_{L,avg} &= \frac{V_{out}^2}{R} \\
-  V_{in} I_{L,avg} &= (\frac{V_{in}}{1-D})^2 \frac{1}{R} \\
-  I_{L,avg} &= \frac{V_{in}}{(1-D)^2 R} \\
-\end{aligned}
-$$
-
-因此电感电流的平均电流为 $I_{L,avg} = \frac{V_{in}}{(1-D)^2 R}$。然后加上输入输出关系里求出来的单周期内的电流变化量，可以得到电感电流的最大值和最小值为
-
-$$
-\begin{aligned}
-  I_{L,max} &= I_{L,avg} + \frac{\Delta i_{L\ closed}}{2} = \frac{V_{in}}{(1-D)^2 R} + \frac{V_{in} t_{on}}{2L} \\
-  I_{L,min} &= I_{L,avg} - \frac{\Delta i_{L\ closed}}{2} = \frac{V_{in}}{(1-D)^2 R} - \frac{V_{in} t_{on}}{2L}
-\end{aligned}
-$$
-
-### 输出电压纹波
-
-假设通过二极管的电流的所有纹波分量都流过了电容器，而平均值流过负载电阻，即有
-
-$$
-i_C = i_L - I_R
-$$
-
-然后
-
-$$
-\begin{aligned}
-  & \Delta Q = C \Delta V_{out} \\
-  \Rightarrow\ & \Delta V_{out} = \frac{\Delta Q}{C} = \frac{I_o t_{on}}{C} = \frac{V_{out} t_{on}}{RC} \\
-  \Rightarrow\ & \frac{\Delta V_{out}}{V_{out}} = \frac{DT}{RC}
-\end{aligned}
-$$
-
-因此，纹波电压和输出电压的关系为 $\frac{\Delta V_{out}}{V_{out}} = \frac{DT}{RC}$。
+> [!NOTE]
+> **连通悖论与拓扑一致性**
+> 若前景和背景同时采用 4-连通或同时采用 8-连通，闭合轮廓线会出现“内部和外部居然连通”或“轮廓漏水”的拓扑矛盾。工程上**前景与背景必须采用互补的连通性**：前景用 4-连通则背景用 8-连通，反之亦然。
 
 <details>
+<summary>例题（PPT 随堂测验）：4 / 8 / m-邻接下的最短路径长度</summary>
 
-<summary>做不完的题</summary>
+给定 $4\times 4$ 图像子块，$V = \{0, 1\}$，求左下角 $p$ 到右上角 $q$ 的最短通路长度（路径步数 $n$）：
 
-![tutorial-1](lec8.assets/image-3.png)
+$$
+\begin{bmatrix}
+3 & 1 & 2 & 1\ (q) \\
+2 & 2 & 0 & 2 \\
+1 & 2 & 1 & 1 \\
+1\ (p) & 0 & 1 & 2
+\end{bmatrix}
+$$
 
-![tutorial-2](lec8.assets/image-4.png)
-
-![tutorial-3](lec8.assets/image-5.png)
-
-![tutorial-4](lec8.assets/image-6.png)
+- **4-邻接**：从 $p(3,0)$ 经 $(3,1)\to(3,2)\to(2,2)\to(2,3)$ 后四周都是 `2`，无法到达 $q(0,3)$ $\implies$ **无通路 ($\infty$)**；
+- **8-邻接**：$(3,0)\to(3,1)\to(2,2)\to(1,2)\to(0,3)$ $\implies$ 最短路径 **$n = 4$**；
+- **m-邻接**：由于 $(3,1)$ 与 $(2,2)$ 的公共 4-邻域包含 $(3,2)\in V$，禁止直接斜走，必须绕道 $(3,2)$；其余步骤同理，最终路径为 $(3,0)\to(3,1)\to(3,2)\to(2,2)\to(1,2)\to(0,1)$（或经 $(0,3)$ 需检查公共邻域），最短路径步数为 **$n = 5$**（若 $V=\{1,2\}$ 时 PPT 经典网格答案为 4-adj 不通、8-adj $n=4$、m-adj $n=5$，考试务必逐点核对 $N_4(p)\cap N_4(q)\cap V$ 是否为空！）。
 
 </details>
 
-## Buck-Boost 变换器
+## 阈值分割 (Thresholding)
 
-### 电路原理
+### 全局阈值与迭代算法（2025 考题）
 
-Buck-Boost 变换器的电路图如下所示：
+- **基本全局阈值法 (Basic Global Thresholding)**：适用于前景与背景灰度呈明显双峰分布的图像，迭代步骤非常简洁：
+  1. 选定初始阈值 $T$（通常取全局均值或题目指定值）；
+  2. 用 $T$ 将像素分为两组：$G_1 = \{f > T\}$ 与 $G_2 = \{f \le T\}$；
+  3. 分别计算两组均值 $\mu_1$ 和 $\mu_2$；
+  4. 更新阈值：
+     $$T_{\text{new}} = \frac{1}{2}(\mu_1 + \mu_2)$$
+  5. 重复步骤 2–4，直到 $|T_{\text{new}} - T| < \epsilon$（离散整数图迭代到分组不再变化即收敛）。
 
-![buck-boost circuit](lec8.assets/image-7.png)
+- **大津法 (Otsu's Method)**：无需人工设初值，遍历所有候选阈值 $t$，寻找使前景与背景**类间方差 (Between-Class Variance)** 最大的最优阈值 $t^*$：
+  $$
+  \sigma_B^2(t) = P_1(t)\,P_2(t)\,\big[\mu_1(t) - \mu_2(t)\big]^2
+  $$
 
-Buck-Boost 变换器同时适用于产生高于或者低于输入电压的输出电压。仍然工作在连续模式。
+### 彩色阈值、投影分割与局部自适应阈值
 
-- 当开关占空比为 0 时
-  - 此时电源的输入端和输出端之间没有连接。因此，电源一直对外提供 $0V$ 的输出。
-- 当开关闭合时
-  - 输入电压施加在电感器两侧，电感器中的电流上升，开始充电
-  - 因为阴极电压高于阳极，二极管反向偏置，没有导通
-  - 此时 $V_L = V_{in}$，电感器中的电流以恒定的速率增加
-- 当开关关断时
-  - 电感上的电压极性反转，二极管开始导通，电感电流流入电容器
-  - 关断过程中 $V_L = V_{out}$，电感器中的电流以恒定的速率下降。
-  - 唯一的回流路径是负载和电容器
+- **彩色分量阈值**：对 R/G/B 通道分别设阈值区间做布尔与/或组合（如提取特定颜色的道路标志或黄线）。
+- **幅值投影 (Amplitude Projection)**：分别沿水平与垂直方向求灰度均值投影 $v(i) = \frac{1}{J}\sum_j f(i,j)$、$h(j) = \frac{1}{I}\sum_i f(i,j)$，常用于车牌定位或文档行切分。
+- **局部/可变阈值 (Variable Thresholding)**：面对光照不均（阴影、渐变光源）时，单一全局阈值必然失效。常见解法：
+  - **图像分块**：把整图划成小网格分别做 Otsu；
+  - **局部统计阈值**：$T_{xy} = a\,\sigma_{xy} + b\,m_{xy}$（依据局部标准差和均值动态调整）；
+  - **滑动平均阈值 (Moving Averages)**：沿“之”字形扫描线递推均值 $m(k+1) = m(k) + \frac{1}{n}(z_{k+1} - z_{k+1-n})$，取 $T = b\,m(k)$，非常适合文档扫描二值化。
 
-因此，各个参数的周期变化如图所示
+## 区域生长与聚类分割
 
-![characteristics](lec8.assets/image-8.png)
+### 区域生长 (Region Growing)
 
-### 输入输出关系
+从一组**种子点 (Seeds)** 出发，不断把邻域内满足相似性准则（如 $|f(x,y) - f_{\text{seed}}| < T$）的像素合并进来，直到没有新像素满足条件为止。设计要点在于三件事：种子点选择、相似性准则、以及连通性与停止条件。
 
-类似的，仍然是保持电感在一个周期内的电压积分为零，可以得到输入输出关系
+### 特征空间聚类与 Fisher 准则
 
-$$
-\begin{aligned}
-  & \int_0^T V_L dt = 0 \\
-  \Rightarrow\ & \int_0^{t_{on}} V_{in} dt + \int_{t_{on}}^T (V_{out}) dt = 0 \\
-  \Rightarrow\ & V_{in} t_{on} + V_{out} (T - t_{on}) = 0 \\
-  \Rightarrow\ & V_{in} D = - V_{out} (1-D) \\
-  \Rightarrow\ & V_{out} = - \frac{D}{1-D} V_{in}
-\end{aligned}
-$$
-
-因此可以得到，输入电压和输出电压的极性相反——输出电压是一个负电压，且输入输出电压的关系为 $V_{out} = - \frac{D}{1-D} V_{in}$。
-
----
-
-![alt text](lec8.assets/image-9.png)
-
-类似的，也可以通过电流的周期性来分析输入输出关系。
+把每个像素（或图像块）映射为特征向量 $\vec{v}_{ij}$（灰度、颜色、纹理等），在特征空间里做聚类或线性分类。衡量聚类可分性的经典指标是 **Fisher 准则**：最大化类间离散度与类内离散度之比：
 
 $$
-v_L = L \frac{di_L}{dt} \Rightarrow \frac{di_L}{dt} = \frac{v_L}{L}
+\beta = \frac{\operatorname{tr}(S_B)}{\operatorname{tr}(S_W)}
 $$
 
-然后分别计算开关闭合和断开时的电流变化量
+## 边缘检测、霍夫变换与进阶分割
 
-$$
-\begin{aligned}
-  \frac{\Delta i_{L\ closed}}{t_{on}} = \frac{V_{in}}{L} &\Rightarrow \Delta i_{L \ closed} = \frac{V_{in} t_{on}}{L} \\
-  \frac{\Delta i_{L\ open}}{T - t_{on}} = \frac{V_{out}}{L} &\Rightarrow \Delta i_{L \ open} = \frac{V_{out}(T - t_{on})}{L}
-\end{aligned}
-$$
+### 边缘检测算子
 
-然后
+- **一阶微分**：Roberts、Prewitt、Sobel（找梯度局部极大值）；
+- **二阶微分**：拉普拉斯算子、**LoG (Laplacian of Gaussian / Marr–Hildreth)** 与 **DoG**（先高斯平滑抗噪再找过零点 Zero-Crossing）；
+- **Canny 算子**（最优边缘检测器）：高斯平滑 $\to$ 梯度幅值与方向 $\to$ **非极大值抑制 (NMS)** 细化为单像素边缘 $\to$ **双阈值滞后连接 (Hysteresis Thresholding)**。
 
-$$
-\Delta i_L = \Delta i_{L\ closed} + \Delta i_{L\ open} = 0
-$$
+### 霍夫变换 (Hough Transform)
 
-可得输入输出关系 $V_{out} = - \frac{D}{1-D} V_{in}$。
+边缘检测得到的往往是断裂的离散边缘点，**霍夫变换**通过把“图像空间的共线点检测”转化为“参数空间的曲线交点投票”，对断裂边缘和噪声极其鲁棒。
 
-### 电感电流
+- **斜截式缺陷**：直线 $y = px + q$ 对应参数空间直线 $q = -x_i p + y_i$，但垂直直线斜率 $p \to \infty$ 会导致参数空间溢出。
+- **极坐标法线式（标准写法）**：
+  $$x\cos\theta + y\sin\theta = \rho$$
+  图像空间一个点 $(x_i, y_i)$ 对应 $(\rho, \theta)$ 空间的一条正弦曲线；共线点对应的多条正弦曲线必交于同一 $(\rho_0, \theta_0)$，在离散累加器矩阵中找局部峰值即可提取直线。
+- **推广到圆检测**：圆方程 $(x_i - a)^2 + (y_i - b)^2 = r^2$ 在三维参数空间 $(a, b, r)$ 中投票（若已知半径 $r$ 则退化为二维累加器）。
 
-同样地，假设 Buck-Boost 变换器是一个理想电路，也就是输入输出功率相等 $P_{in} = P_{out}$，可以得到
+### 主动轮廓 (Snakes) 与图割 (Graph Cut)
 
-$$
-\begin{aligned}
-  & V_{in} I_{in} = V_{out} I_{out} \\
-  \Rightarrow\ & V_{in} I_{L,avg} D = \frac{V_{out}^2}{R} \\
-  \Rightarrow\ & I_{L,avg} = \frac{V_{out}^2}{V_{in} D R} \\
-  \Rightarrow\ & I_{L,avg} = \frac{D}{(1-D)^2} \frac{V_{in}}{R}
-\end{aligned}
-$$
-
-然后加上输入输出关系里求出来的单周期内的电流变化量，可以得到电感电流的最大值和最小值为
-
-$$
-\begin{aligned}
-  I_{L,max} &= I_{L,avg} + \frac{\Delta i_{L\ closed}}{2} = \frac{D}{(1-D)^2} \frac{V_{in}}{R} + \frac{V_{in} t_{on}}{2L} \\
-  I_{L,min} &= I_{L,avg} - \frac{\Delta i_{L\ closed}}{2} = \frac{D}{(1-D)^2} \frac{V_{in}}{R} - \frac{V_{in} t_{on}}{2L}
-\end{aligned}
-$$
-
-> 需要注意电流方向，因为输出电压是负的。
-
-### 输出电压纹波
-
-![buck-boost ripples](lec8.assets/image-10.png)
-
-类似的，假设通过二极管的电流的所有纹波分量都流过了电容器，而平均值流过负载电阻，即有
-
-$$
-\begin{aligned}
-  & \Delta Q = C \Delta V_{out} \\
-  \Rightarrow\ & \Delta V_{out} = \frac{\Delta Q}{C} = \frac{I_o t_{on}}{C} = \frac{V_{out} t_{on}}{RC} \\
-  \Rightarrow\ & \frac{\Delta V_{out}}{V_{out}} = \frac{DT}{RC}
-\end{aligned}
-$$
-
-因此，纹波电压和输出电压的关系为 $\frac{\Delta V_{out}}{V_{out}} = \frac{DT}{RC}$。
-
-<details>
-<summary>是的，仍然是题</summary>
-
-![ques-1](lec8.assets/image-11.png)
-
-![solution-1](lec8.assets/image-12.png)
-
-</details>
-
-## 总结
-
-对于理想情况下的三种 DC-DC 开关变换器，它们的电压关系和电流关系如下所示：
-
-![converter summary](lec8.assets/image-13.png)
-
-三种变换器在导通、关断情况下的电流路径如下所示：
-
-![switch / charge&discharge](lec8.assets/image-14.png)
+- **Snakes（主动轮廓模型）**：一条可形变的闭合曲线在能量最小化驱动下向目标真实边界收缩贴合：
+  $$E_{\text{snake}} = \int \big(E_{\text{int}} + E_{\text{image}} + E_{\text{ext}}\big)\,\mathrm{d}s$$
+  其中内部能量 $E_{\text{int}}$ 约束曲线连续性与平滑曲率，图像能量 $E_{\text{image}}$ 将曲线拉向强梯度边缘，外部能量 $E_{\text{ext}}$ 注入人工交互约束。
+- **Graph Cut（图割）**：把图像建模为带权无向图，额外引入源点 $S$（前景）和汇点 $T$（背景）。像素与 $S/T$ 间的边权反映区域似然，相邻像素间的边权反映边界惩罚，最优分割等价于求解图的**最小割 / 最大流 (Min-Cut / Max-Flow)**。

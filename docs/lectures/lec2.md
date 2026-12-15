@@ -1,108 +1,224 @@
-# Lec.2 电路知识复习
-
-> **_Revision of Electric Circuit_**
->
-> Lecture @ 2026-3-31
-
-> [!TIP]
->
-> 是的，这很明显是 [电路分析与设计](https://github.com/Cateds/CAD_Lecture_Notes) 的复习，内容都太基础了，就直接贴链接吧。
-
-## 电路
-
-- 电路的定义
-  - 电流需要在一个闭合完整路径中流动，这被我们称为电路
-  - 一个电路的必要组成部分包括电源、元件、导线
-- 电压
-  - 电势差
-- 基本电路元件
-  - 电阻器 (Resistor)
-  - [电容器 (Capacitor)](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture10.md)
-  - [电感器 (Inductor)](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture11.md)
-  - [电压源 (Voltage Source)](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture2.md)
-  - [电流源 (Current Source)](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture2.md)
-
-电阻、电容、电感器都有不同的串联和并联组合等效。[实质上是阻抗的串并联组合](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture15.md#impedance-and-admittance%E9%98%BB%E6%8A%97%E5%92%8C%E5%AF%BC%E7%BA%B3)。
-
-## 基尔霍夫电路定律
-
-基尔霍夫电路定律有两条：
-
-- 基尔霍夫电流定律 (Kirchhoff's Current Law, KCL)
-  - 在任何一个节点处，流入节点的电流总和等于流出节点的电流总和
-- 基尔霍夫电压定律 (Kirchhoff's Voltage Law, KVL)
-  - 在任何一个闭合回路中，沿着回路的电压总和等于零
-
-## 功率和能量
-
-电路的功率是一段电路下压降和电流的乘积：
-
-$$
-P = VI
-$$
-
-在动态场景下，换成微分形式：
-
-$$
-dE = v dq
-$$
-
-对于 [电容](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture10.md) 和 [电感](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture11.md) 来说，他们的充放电过程就是能量的存储和释放过程，因此存储了能量。这个原理实现了 [RC电路](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture12.md) 和 [RL电路](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture13.md)。
-
-电感在电路断开时会产生电压尖峰，需要使用续流二极管解决这个问题。
-
-对于 [交流电路](https://github.com/Cateds/CAD_Lecture_Notes/blob/main/Lecture15.md) 和变化的信号，一个重要参数是均方根值 (Root Mean Square, RMS)，它是一个周期内信号的平方的平均值的平方根。对于正弦交流电来说，RMS 值是峰值的 $\frac{1}{\sqrt{2}}$。
-
-一般提到的交流电压 220V 是指 RMS 值，而不是峰值。对于正弦交流电来说，峰值是 RMS 值的 $\sqrt{2}$，大约是 311V。
-
-RMS 与峰值的比例只与波形有关，和频率无关，和幅值无关。
-
-> 这是 RMS 值与等效功率关系的证明：
->
-> ![prove](lec2.assets/image.png)
-
-如果一个信号同时有直流和交流成分，那么它的 RMS 值是两者的平方和的平方根：
-
-$$
-V_\mathrm{Total RMS} = \sqrt{V_\mathrm{DC}^2 + V_\mathrm{AC}^2}
-$$
-
-对于一个 $A\sin(\omega t)+B$ 的信号来说，RMS 值是 $\sqrt{\frac{A^2}{2}+B^2}$。
-
+---
+title: 视觉特性与色彩空间
+sidebar:
+  order: 2
 ---
 
-对应的，信号的一般平均值（无绝对值）对纯交流信号为零：
+> Chapter 2 (2.1 – 2.3): Vision & Vision Properties
+
+## 底层视觉与人眼生理结构
+
+人类能感知的电磁波只占整个电磁频谱极窄的一段——**可见光波段约为 $380\text{ nm} \sim 780\text{ nm}$**（更短是紫外、X 射线，更长是近红外、热红外）。
+
+如果拿数码相机类比人眼，组件几乎一一对应：
+
+- **角膜 (Cornea) + 晶状体 (Lens)** $\leftrightarrow$ 镜头组，负责折射与调焦；
+- **虹膜 (Iris) / 瞳孔 (Pupil)** $\leftrightarrow$ 光圈，调节进光量；
+- **巩膜 (Sclera) + 脉络膜 (Choroid)** $\leftrightarrow$ 机身外壳与暗箱遮光层；
+- **视网膜 (Retina)** $\leftrightarrow$ CCD / CMOS 传感器；
+- **黄斑 (Macula) 与中央凹 (Fovea)** $\leftrightarrow$ 传感器正中央分辨率最高的区域；
+- **视神经与视盘 (Optic Nerve / Blind Spot)** $\leftrightarrow$ 数据总线接口（视神经穿出处没有感光细胞，形成生理**盲点**）；
+- **大脑视觉皮层** $\leftrightarrow$ ISP / DSP 图像处理器。
+
+### 视杆细胞 vs. 视锥细胞
+
+视网膜上有两类截然不同的光感受器，分工非常明确：
+
+| 特性         | 视杆细胞 (Rods)                           | 视锥细胞 (Cones)                                                                            |
+| :----------- | :---------------------------------------- | :------------------------------------------------------------------------------------------ |
+| 形态与数量   | 细长，约 **1.2 亿**个                     | 粗短，约 **600–700 万**个                                                                   |
+| 分布位置     | 广泛分布于视网膜周边                      | 高度集中在**中央凹 (Fovea)**                                                                |
+| 视觉类型     | **暗视觉 (Scotopic Vision)**              | **明视觉 (Photopic Vision)**                                                                |
+| 灵敏度       | 极高（靠**视紫红质 Rhodopsin** 放大信号） | 较低，需要充足光照                                                                          |
+| 色彩感知     | **无色觉 (Achromatic)**，只管明暗         | **有色觉 (Chromatic)**，分 S / M / L 三种                                                   |
+| 空间分辨率   | 低（多个视杆共享一条神经通路，集团连接）  | 极高（中央凹处几乎 1 对 1 神经连接）                                                        |
+| 峰值响应波长 | 1 种，峰值约 $498\text{–}505\text{ nm}$   | **S** $\approx 420\text{ nm}$、**M** $\approx 534\text{ nm}$、**L** $\approx 564\text{ nm}$ |
+
+> [!TIP]
+> **两个经典小问题**
+>
+> - **为什么海盗总戴一只眼罩？** 视杆细胞在强光下会被漂白，进入昏暗船舱需要数十分钟才能完成暗适应；戴眼罩等于提前把一只眼锁在暗视觉状态，钻进甲板下掀开眼罩就能立刻看清。另外，缺乏维生素 A 会影响视紫红质合成，导致夜盲症。
+> - **为什么红绿灯选红、黄、绿？** 正好落在 M / L 视锥细胞灵敏度最高且光谱分离度最明显的波段。
+
+### 视野分工与三色视觉
+
+人眼视野从中心向外分辨率急剧下降：中央凹核心约 $5^\circ$（文字阅读区仅约 $2^\circ$），旁中心 $8^\circ$，黄斑区 $18^\circ$，周边视野可延伸至 $100^\circ\text{–}110^\circ$。不同信息的有效识别视角大致为：**文字 $2^\circ$、形状 $20^\circ$、颜色 $65^\circ$、运动 $90^\circ$**。
+
+三种视锥细胞分别含有不同的视紫蓝质 (Iodopsins)，构成**三色视觉理论 (Trichromatic Theory)** 的生理基础；如果缺失其中一种或全部，就会出现二色视 (Dichromats) 或全色盲 (Monochromats)。
+
+### 仿生工程：Bayer 阵列与去马赛克
+
+数码相机的传感器本身只能测光强、不分辨颜色。为了用单块传感器拍出彩图，工程师在像素上方覆盖了一层**拜耳彩色滤光阵列 (Bayer Color Filter Array, CFA)**：
+
+```text
+G  R  G  R
+B  G  B  G
+G  R  G  R
+B  G  B  G
+```
+
+- **为什么绿色占 50%，红蓝各占 25%？** 因为人眼对亮度细节的感知高度依赖绿色波段（明视觉灵敏度峰值在 $555\text{ nm}$ 附近）。
+- 每个像素原始只记录 R/G/B 里的一个通道，需要通过邻域插值补全其余两个通道，这一步称为**去马赛克 (Demosaicing)**。
+
+## 高层视觉与心理视觉特性
+
+视觉不只是光学成像，还是**视觉思维 (Visual Thinking)**——大脑会主动调用先验经验去解释画面（比如 Ponzo 铁轨错觉里，同样长度的横杠放在铁轨远端会显得更长）。在图像处理中，下面几条心理视觉规律尤为重要：
+
+### 对比度灵敏度与韦伯定律
+
+人眼对物理光强的响应是**非线性**的。设背景光强为 $I$，能被人眼刚刚察觉到的最小亮度增量（恰可察觉差 JND）为 $\Delta I$，在中等亮度范围内满足**韦伯分数 (Weber Fraction)**：
 
 $$
-V_\mathrm{avg} = \frac{1}{T}\int_0^T v(t) dt = 0
+\frac{\Delta I}{I} \approx 2\%
 $$
 
-而波形因数中使用的整流平均值则带有绝对值，不为零：
+也就是说，背景越亮，需要更大的物理亮度变化才能被看出来；视觉系统对亮度大致呈**对数压缩**特性。
+
+### 同时对比度与色适应
+
+- **同时对比度 (Simultaneous Contrast)**：人眼感知的亮度强烈依赖周围环境。把两块灰度值完全相同的小方块分别放在纯黑和纯白背景上，黑底上的方块看起来明显更亮。
+- **色适应 (Chromatic Adaptation)**：感知到的色调同样受周围光谱分布影响，人脑会自动做“白平衡”。
+
+### 马赫带效应与侧抑制
+
+观察相邻的均匀灰阶条带时，在明暗交界处，亮侧边缘看起来会更亮（上冲），暗侧边缘看起来会更暗（下冲）——这就是**马赫带效应 (Mach Band Effect)**。它说明**感知亮度并不是物理亮度的单调函数**。
+
+背后的神经机制是**侧抑制 (Lateral Inhibition)**：相邻感光细胞之间存在抑制性耦合，等效冲激响应 $h(n)$ 呈现“中心正、两侧负”的形状（例如 $1.0,\ 0.75,\ -0.20$），本质上相当于在边缘处做了一次高通/微分增强。
+
+### 调制传递函数 (MTF / CSF)
+
+人眼视觉系统 (HVS) 是**非线性**且**各向异性 (Anisotropic)** 的（对水平/垂直条纹比对 $45^\circ$ 斜条纹更敏感）。在空间频率域中，HVS 的对比度灵敏度函数表现为**带通滤波器 (Band-pass Filter)**：
+
+- 对极低频（缓慢渐变）和极高频（极细纹理）灵敏度都下降；
+- 灵敏度峰值位于中频段（约 $3\text{–}5\text{ cycles/degree}$）。
+
+### 临界闪烁频率 (CFF)
+
+由于视网膜存在约 $0.1\text{–}0.4\text{ s}$ 的**视觉暂留 (Persistence of Vision)**，当闪烁频率超过**临界闪烁频率 (Critical Fusion Frequency, CFF)**（典型截止约 $50\text{ Hz}$，随环境亮度和空间频率变化）时，人眼就无法分辨单次闪烁而感知为连续光源；这也是电影帧率与似动现象 (Phi phenomenon / Beta movement) 成立的基础。
+
+### 相对视见函数与单色视觉模型
+
+人眼对不同波长光线的相对亮度响应由**相对视见函数 (Relative Luminous Efficiency Function) $V(\lambda)$** 描述：
+
+- 暗视觉（视杆细胞）峰值在 **$505\text{ nm}$**；
+- 明视觉（视锥细胞）峰值在 **$555\text{ nm}$**。
+
+把光学成像、光谱加权、非线性压缩和侧抑制串在一起，就得到经典的**单色视觉系统模型 (Monochrome Vision Model)**：
 
 $$
-V_\mathrm{Average} = \frac{1}{T}\int_0^T |v(t)| dt
+\begin{aligned}
+L(x,y,\lambda) &\xrightarrow[\text{光学系统}]{H_l(\xi_1,\xi_2)} \xrightarrow[\text{光谱加权}]{V(\lambda)} f(x,y) \\
+&\xrightarrow[\text{非线性压缩}]{g(\cdot)} c(x,y) \xrightarrow[\text{侧抑制 (带通)}]{H(\xi_1,\xi_2)} b(x,y)
+\end{aligned}
 $$
 
-**有绝对值**，所以整流平均值不为零。
+其中 $f(x,y)$ 是视网膜上的物理亮度，$c(x,y)$ 是经对数/幂律压缩后的对比度响应，最终输出感知亮度 $b(x,y)$。
 
-## 波形因数
+## 色度学与色彩空间
 
-波形因数是周期函数的均方根值和平均值的比例
+### 基本物理与主观量
 
-$$
-\mathrm{Form\ Factor} = \frac{V_\mathrm{RMS}}{V_\mathrm{Average}} = \frac{\sqrt{\frac{1}{T}\int_0^T v^2(t) dt}}{\frac{1}{T}\int_0^T |v(t)| dt}
-$$
+区分三个容易混用的词：
 
-这个参数标识了信号与给定交流电等效功率的直流电的比值。
+- **辐射度 (Radiance)**：光源发出的总物理能量，单位瓦特 ($\text{W}$)；
+- **光亮度 (Luminance)**：经人眼光谱灵敏度加权后感知到的能量，单位 $\text{cd/m}^2$；
+- **明度 (Brightness)**：纯主观的心理感受，难以直接仪器测量。
 
-这是一个重要的概念，因为电路元件/变压器等的发热与均方根相关，仪器也通常假设波形是正弦波。
-
-对于正弦波，这个参数的值为
+完整描述一种颜色需要三个自由度：
 
 $$
-FF = \frac{\sqrt{\frac{1}{T}\int_0^T A^2\sin^2(\omega t) dt}}{\frac{1}{T}\int_0^T |A\sin(\omega t)| dt} = \frac{\sqrt{\frac{A^2}{2}}}{\frac{2A}{\pi}} = \frac{\pi}{2\sqrt{2}} \approx 1.11
+\text{Color} = \text{Brightness} + \text{Chromaticity}, \qquad \text{Chromaticity} = \text{Hue (色调)} + \text{Saturation (饱和度)}
 $$
 
-不同的波形的典型波形因数是
+### 格拉斯曼定律与同色异谱
 
-![ff](lec2.assets/image-1.png)
+**格拉斯曼公理 (Grassmann's Axioms)** 奠定了线性混色计算的基础：
+
+1. 任意颜色都可以用不超过 3 种独立基色光匹配；
+2. 颜色匹配关系在很宽的辐射度范围内保持成立；
+3. 人眼无法从混合光中分辨出原始组成成分；
+4. 混合光的总光亮度等于各组成光亮度之和。
+   由此推导出颜色匹配的加法、减法与传递律。
+
+**同色异谱 (Metamerism)** 是色度学里非常核心的概念：哪怕两束光的光谱分布完全不同（$f_1(\lambda) \neq f_2(\lambda)$），只要它们在三种视锥细胞上的积分响应全部相等：
+
+$$
+I_i(f_1) = I_i(f_2), \quad \text{where } I_i(f) = \int f(\lambda)\, V_i(\lambda)\,\mathrm{d}\lambda \quad (i = 1, 2, 3)
+$$
+
+人眼就会把它们看成**完全相同的颜色**。显示器能仅用 R、G、B 三种窄带发光像素模拟自然界几乎所有连续光谱色彩，靠的正是同色异谱。
+
+### CIE 1931 色度图与混色模型
+
+- **CIE 1931 xy 色度图**：马蹄形凸区域包围了人眼可见的全部色域；外弧边界是 $380\text{–}700\text{ nm}$ 单色光谱轨迹 (Spectrum Locus)，底部直边是紫红线 (Line of Purples)，中心等能白点 $E$ 位于 $x = y = 1/3$。任意两种颜色混合的结果必然落在它们连线的线段上。
+- **加色模型 (Additive, RGB)**：光叠加，红+绿+蓝=白，用于自发光设备（显示器、投影仪）。
+- **减色模型 (Subtractive, CMY / CMYK)**：颜料吸收特定波长，青+品红+黄=黑，用于印刷与油墨。
+
+### 常用色彩空间及其转换
+
+#### RGB 与 CMY / CMYK
+
+归一化到 $[0, 1]$ 区间时，RGB 构成单位立方体。与 CMY 的关系直接取补：
+
+$$
+C = 1 - R, \qquad M = 1 - G, \qquad Y = 1 - B
+$$
+
+实际印刷中纯 CMY 叠印出的黑色既发灰又费墨，因此引入独立黑墨通道构成 **CMYK**：
+
+$$
+K_b = \min(1-R,\ 1-G,\ 1-B)
+$$
+
+$$
+\begin{aligned}
+C &= 1 - R - u K_b, & M &= 1 - G - u K_b, \\
+Y &= 1 - B - u K_b, & K &= b K_b \qquad (0 \le u, b \le 1)
+\end{aligned}
+$$
+
+#### HSI 色彩空间（重点）
+
+RGB 三个通道同时耦合了亮度和颜色信息，直接调对比度或滤波极易偏色。**HSI (Hue, Saturation, Intensity)** 把**亮度 $I$** 与**色度 $(H, S)$** 彻底解耦，既符合人类直觉，也方便只对亮度通道做灰度增强算法。
+
+**1. RGB $\to$ HSI**（假设 $R, G, B \in [0, 1]$）：
+
+$$
+I = \frac{1}{3}(R + G + B)
+$$
+
+$$
+S = 1 - \frac{3}{R + G + B}\min(R, G, B)
+$$
+
+$$
+\begin{aligned}
+\theta &= \arccos\left\{ \frac{\frac{1}{2}\big[(R - G) + (R - B)\big]}{\sqrt{(R - G)^2 + (R - B)(G - B) + \epsilon}} \right\} \\[6pt]
+H &= \begin{cases}
+\theta, & B \le G \\
+360^\circ - \theta, & B > G
+\end{cases}
+\end{aligned}
+$$
+
+**2. HSI $\to$ RGB**（设 $H \in [0^\circ, 360^\circ)$）：
+
+先把色调按 $120^\circ$ 分成三个扇区，记 $H = 120^\circ \cdot q + H'$，其中 $q = \lfloor H / 120^\circ \rfloor \in \{0, 1, 2\}$，$H' = H \bmod 120^\circ \in [0^\circ, 120^\circ)$。定义三个中间量：
+
+$$
+\begin{aligned}
+X &= I\left[1 + \frac{S \cos H'}{\cos(60^\circ - H')}\right] \\[4pt]
+Y &= I(1 - S), \qquad Z = 3I - (X + Y)
+\end{aligned}
+$$
+
+再按扇区 $q$ 把 $(X, Y, Z)$ 分配给 $(R, G, B)$：
+
+| 扇区 $q$ |       色调范围 $H$        | $R$ | $G$ | $B$ |
+| :------: | :-----------------------: | :-: | :-: | :-: |
+|   $0$    |  $[0^\circ,\ 120^\circ)$  | $X$ | $Z$ | $Y$ |
+|   $1$    | $[120^\circ,\ 240^\circ)$ | $Y$ | $X$ | $Z$ |
+|   $2$    | $[240^\circ,\ 360^\circ)$ | $Z$ | $Y$ | $X$ |
+
+> [!NOTE]
+> 记忆技巧：每个扇区里，**最低分量永远是 $I(1-S)$**（即 $Y$），**主色分量是 $X$**（$q=0$ 主红、$q=1$ 主绿、$q=2$ 主蓝），剩下的第三个通道直接由 $R + G + B = 3I$ 补出来，完全不需要死背三套独立公式。

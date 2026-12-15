@@ -1,264 +1,152 @@
-# Lec.7 DC-DC 开关变换器 - I : 概念和 Buck 变换器
-
-> **_Switched Mode DC-DC Converters - 1: Concepts and Buck Converter_**
->
-> Lecture @ 2026-5-11
-
-## 电感
-
-![rl-circuit](lec7.assets/image.png)
-
-对于普通的 RL 电路，电压方程可以写成如下形式：
-
-$$
-V = V_R + V_L = iR + L \frac{di}{dt}
-$$
-
-当电阻的值足够小的时候，我们可以认为电阻上的分压值几乎不存在，也就是 $V_R \approx 0$，此时电压方程就可以简化为：
-
-$$
-V = L \frac{di}{dt}
-$$
-
-理想情况下，电阻压降可忽略，则电感两端电压近似恒等于电源电压，因此电流变化率是恒定的，不能突变。随着电流的上升，能量被存储到了电感中产生的磁场里。
-
-当外加的电压消失时，电感试图维持其内部的电流大小不变，因此两端极性反转，在电压上会有一个反向的电压高峰，可能会损坏电路中的其他元件。
-
-![rev-voltage](lec7.assets/image-1.png)
-
-为了避免这种情况，我们可以在电感两端并联一个二极管作为电感在关断情况下的续流路径。这种二极管被称为续流二极管 (freewheeling diode) 或者反激二极管 (flyback diode)。
-
-![with diode](lec7.assets/image-2.png)
-
-假设这里讨论的电感是一个理想电感，那么在电感被充能和放能的过程中，总能量是一定的。
-
-![energy](lec7.assets/image-3.png)
-
-## DC-DC 变换器
-
-### 为什么需要 DC-DC
-
-在典型的电子设备——比如手机——中，电池电压需要被转换成多种不同的直流电压，供不同的元件使用，包括微处理器，显示屏，射频放大器和摄像头等。他们通常有着不同的电压大小要求，比如 $+5V$，$+3.3V$，$+1.8V$，如果是电脑电源的话甚至 $-5V$ 和 $+12V$ 等等。
-
-![source to converter](lec7.assets/image-4.png)
-
-因此，我们需要一种高效的设备来提供直流之间的不同电压之间的转换，并且提供稳压效果。这就是 DC-DC 变换器的作用。
-
-通常，这里的方案有
-
-- 线性 DC-DC 变换器
-- 开关型 DC-DC 变换器，或者叫做开关电源 (Switched Mode Power Supply, SMPS)
-
-### 线性 DC-DC 变换器
-
-线性变换器的方案是通过晶体管实现的。通常的方案是调节晶体管两端的电压，使得输出电压保持在一个恒定的值上。
-
-![linear dc-dc](lec7.assets/image-5.png)
-
-这种方案被称为线性 DC-DC 变换器或者线性稳压器 (Linear Regulator)。这个名称来源于它的工作原理：晶体管工作在线性区。
-
-这种方案有很明显的缺点：效率较低。晶体管实际上是作为可调电阻接入电路的，因此会有输入电压和输出电压之间的压降加在晶体管上，导致功率损耗。换句话说，输出效率是
-
-$$
-\eta = \frac{P_o}{P_S} = \frac{V_o}{V_S}
-$$
-
-因此，需要探索更加高效的方案——也就是开关电源
-
-### 开关模式 DC-DC 变换器 (SMPS)
-
-在开关电源 (Switched Mode Power Supply, SMPS) 中，晶体管只有完全导通和完全截止的状态作为电子开关工作。
-
-![switching](lec7.assets/image-6.png)
-
-当认定输入是直流时，输出电压可以看作是一个 PWM 波形。如果通路时间为 $t_{on}$，关断时间为 $t_{off}$，那么可以认为占空比是
-
-$$
-D = \frac{t_{on}}{t_{on} + t_{off}}
-$$
-
-因此，平均输出电压可以表示为
-
-$$
-V_o = D V_S = \frac{t_{on}}{t_{on} + t_{off}} V_S
-$$
-
-因为在导通的情况下，晶体管的压降很小，所以效率可以非常高，理论上可以达到 100%。
-
-> 当然直接输出 PWM 并不等于对应的 DC 电压，我们还需要一些滤波电路来平滑输出电压，去掉高频的纹波成分。这就是后面我们要介绍的 Buck 变换器了。
-
-## 不同种类的 DC-DC 变换器
-
-通常，开关电源有很多类型
-
-- Buck 变换器：输出电压小于输入电压
-- Boost 变换器：输出电压大于输入电压
-- Buck-Boost 变换器：输出电压可以大于或者小于输入电压
-- 反激变换器 (flyback converter)：输出电压可以大于或者小于输入电压，且具有电气隔离
-
-不同类型之间的区别在于它们的电路结构不同，导致它们的工作原理和性能特点也不同。我们在后续的课程中会介绍这些不同类型的 DC-DC 变换器。
-
-典型的开关电源块可以看作是这样的构型：可以看作是一个开关和一个包含电感的平均电路的组合。
-
-![smps](lec7.assets/image-7.png)
-
-## Buck 变换器
-
-### 电路原理
-
-> 速通： [三分钟看懂！开关电源原理 Buck降压电路动画讲解！](https://www.bilibili.com/video/BV1QJSFBVEHu/?spm_id_from=333.337.search-card.all.click)
-
-Buck 变换器的电路结构如下
-
-![buck circuit](lec7.assets/image-8.png)
-
-可以看到 Buck 降压变换器的基本结构是由一个开关，一个电容，一个电感和一个续流二极管组成的。
-
-当开关闭合时，电流流过电感进入电容器，给电容器充电。此时二极管反向偏置，在理想情况下不导通任何电流。此时电流的变化率被电感限制，因此充电速率是恒定的。在特定时刻，开关断开，此时流过电感器的电流大小为 I ，能量存储在磁场中。
-
-当开关断开时，为了维持电流的连续性，电感器两端的电压极性反转，二极管被正向偏置，导通电流。此时电流流过二极管进入电容器继续给电容器充电，同时也为负载供电。随着电感器中的能量下降，电流减小，直到下一个开关闭合时刻。
-
-![characteristics](lec7.assets/image-10.png)
-
-开关频率、电源电压、电感值都被选择为特定值，使得电感器中始终有电流流过。这被称为 **连续模式 (Continuous Mode)**，也就是电感器中的电流是连续的。
-
-通常会把实现这个功能的一整套电路集成在一个芯片中，称为 Buck 变换器芯片。Buck 变换器芯片通常包含一个高效的开关，一个电压反馈控制电路，以及一些保护功能，比如过流保护和过热保护等。
-
-### 输入输出关系
-
-在 Buck 电路中，电感电压的积分等于电感中磁链的变化量。为了稳定周期运行，在一个周期内，电感电压的积分必须为零，也就是
-
-$$
-\begin{aligned}
-  \int_0^T V_L dt &= 0 \\
-  \int_0^{t_{on}} (V_i - V_o) dt + \int_{t_{on}}^T (-V_o) dt &= 0 \\
-  V_i t_{on} - V_o t_{on} - V_o T + V_o t_{on} &= 0 \\
-  V_i t_{on} & = V_o T
-\end{aligned}
-$$
-
-也就是说， $V_o = D V_i$，其中 $D$ 是占空比。
-
+---
+title: 图像复原与几何变换
+sidebar:
+  order: 7
 ---
 
-![inductor current](lec7.assets/image-9.png)
+> Chapter 7: Image Restoration & Geometric Transformation
 
-也可以从通过电感的电流大小来分析输入输出关系，具体的等量关系是
+与偏主观的图像增强不同，**图像复原 (Image Restoration)** 尝试建立退化过程的物理数学模型，再通过逆向求解客观地恢复原始清晰图像。
 
-$$
-V_L = L \frac{di}{dt} \Rightarrow \frac{di_L}{dt} = \frac{V_L}{L}
-$$
+## 图像退化模型
 
-当闭合开关时，有
+### 连续与频域线性模型
 
-$$
-\frac{\Delta I_{L\ closed}}{t_{on}} = \frac{V_i - V_o}{L}
-$$
-
-同理，当开关断开时，有
-
-$$
-\frac{\Delta I_{L\ open}}{t_{off}} = \frac{-V_o}{L}
-$$
-
-因为电流具有周期性，也就是
-
-$$
-\Delta I_L = \Delta I_{L\ closed} + \Delta I_{L\ open} = 0
-$$
-
-化简，可以得到
-
-$$
-\frac{V_i}{V_o} = \frac{t_{on} + t_{off}}{t_{on}} = \frac{1}{D}
-$$
-
-因此，得到了相同的 $V_o = D V_i$ 的关系。
-
-### 电感电流
-
-基于上面的结论，我们可以计算出开关电源的输入输出功率
-
-![characteristics](lec7.assets/image-11.png)
-
-在理想情况下，电感和电容都不会损耗功率，二极管在导通时也没有压降，因此输入功率和输出功率是相等的，也就是效率为 100%，也就是
-
-$$
-V_o I_{o(mean)} = V_i I_{i(mean)}
-$$
-
-也就是有
-
-$$
-I_{o(mean)} = \frac{I_{i(mean)}}{D}
-$$
-
-假设输出负载为 $R$，则平均通过电感的电流为 $\frac{V_o}{R}$ 。考虑到非理想情况，则最大值和最小值可以写为
+当退化系统 $H$ 满足**线性 (Linear)** 且**空间不变 (Position-Invariant)**，并叠加上加性噪声 $n(x,y)$ 时，退化过程可表示为卷积与频域乘法：
 
 $$
 \begin{aligned}
-  I_{L(max)} &= I_{o(mean)} + \frac{\Delta I_L}{2} \\
-  I_{L(min)} &= I_{o(mean)} - \frac{\Delta I_L}{2}
+g(x,y) &= h(x,y) * f(x,y) + n(x,y) \\[4pt]
+G(u,v) &= H(u,v)\, F(u,v) + N(u,v)
 \end{aligned}
 $$
 
-这里的 $\Delta I_L$ 是电感电流的纹波大小，可以通过之前的等式计算出来。
+其中 $h(x,y)$ 为**点扩散函数 (PSF)**，$H(u,v)$ 为**光学传递函数 (OTF)**。
 
-### 纹波
+### 离散矩阵模型与块循环对角化
 
-在之前的计算中，我们假设了一个结论——电容器的电容是非常大的，也就是输出电压永远是稳定的。这个条件实际上只有在电容器的容值为无穷大的时候才能满足，在实际的电路中，电容器的容值是有限的，因此输出电压会有一个纹波成分。
-
-$$
-i_C = i_L - i_R \Rightarrow \Delta Q = C \Delta V_o
-$$
-
-进而推出
+将原图 $f$ ($A\times B$) 与 PSF $h$ ($C\times D$) 均零填充扩展到尺寸 $M \times N$（$M \ge A+C-1,\ N \ge B+D-1$）以消除循环卷积混叠，按行堆叠为列向量后可写为线性方程组：
 
 $$
-\Delta V_o = \frac{T \Delta I_L}{8 C}
+\mathbf{g} = \mathbf{H}\mathbf{f} + \mathbf{n}
 $$
 
-根据我们对电感电流的计算，可以得到
+其中 $\mathbf{H}$ 是二维**块循环矩阵 (Block Circulant Matrix)**。块循环矩阵可被二维 DFT 变换矩阵 $\mathbf{W}$ 对角化：
 
 $$
-\Delta I_L = \frac{V_o}{L} t_{off}
+\mathbf{H} = \mathbf{W}\mathbf{D}\mathbf{W}^{-1}
 $$
 
-带入，可以表示为
+这使得规模高达 $MN \times MN$ 的矩阵求逆退化为频域逐点除法。
+
+### 典型退化：匀速直线运动模糊
+
+若曝光时间 $T$ 内物体/相机以匀速 $x_0(t) = \frac{at}{T},\ y_0(t) = \frac{bt}{T}$ 移动，积分求傅里叶变换得运动模糊传递函数：
 
 $$
-\frac{\Delta V_o}{V_o} = \frac{1-D}{8CLf^2}
+H(u,v) = \frac{T}{\pi(ua + vb)} \sin\big[\pi(ua + vb)\big]\, e^{-j\pi(ua + vb)}
 $$
 
-也就求出了对于 Buck 变换器来说，输出电压纹波和占空比、电容值、开关频率之间的关系。占空比越大，电容值越大，开关频率越高，输出电压的纹波就越小。
+其幅度呈 $\operatorname{sinc}$ 形态，在 $ua + vb = k\ (k \in \mathbb{Z}\setminus\{0\})$ 处存在大量**零点**，这正是直接逆滤波失败的根源。
 
-![ripple](lec7.assets/image-12.png)
+## 仅有噪声时的复原（2025 考题重点）
 
-<details>
+当 $H(u,v) = 1$（无模糊，仅有加性噪声 $g = f + n$）时，复原策略完全取决于**噪声的统计特性与频谱特征**。
 
-<summary>想做题就有做不完的题</summary>
+### 常见噪声概率密度函数 (PDF) 与参数估计
 
-![tutorial-1](lec7.assets/image-13.png)
+常见噪声模型包括：**高斯噪声 (Gaussian)**、**瑞利噪声 (Rayleigh)**、**伽马/爱尔朗噪声 (Gamma / Erlang)**、**指数噪声 (Exponential)**、**均匀噪声 (Uniform)** 和**脉冲/椒盐噪声 (Impulse / Salt-and-Pepper)**。
 
-![tutorial-2](lec7.assets/image-14.png)
+**如何从单张含噪图像估计噪声参数？**
+在图像中截取一块原本灰度恒定、无纹理的**平坦背景区域 $S$**，其直方图形状直接反映噪声 PDF；计算该子块的样本均值与方差即可估计高斯噪声参数：
 
-![tutorial-3](lec7.assets/image-15.png)
+$$
+\begin{aligned}
+\hat{\mu} &= \frac{1}{|S|} \sum_{(x,y)\in S} g(x,y) \\[6pt]
+\hat{\sigma}^2 &= \frac{1}{|S|} \sum_{(x,y)\in S} \big(g(x,y) - \hat{\mu}\big)^2
+\end{aligned}
+$$
 
-![tutorial-4](lec7.assets/image-16.png)
+### 周期噪声的频域消除
 
-</details>
+周期噪声（如电网工频干扰、传感器条纹）在空间域遍布整幅图像，但在二维 FFT 幅度谱中表现为**远离原点的孤立共轭亮斑 (Impulse Spikes)**。
 
-## 开关电源的优势和劣势
+标准消除流程：
+1. 对图像做 2D FFT 并中心化，观察对数幅度谱定位共轭噪声峰 $(u_k, v_k)$ 与 $(-u_k, -v_k)$；
+2. 构造**带阻滤波器 (Band-Reject)** 或更精准的**陷波滤波器 (Notch-Reject Filter)**（理想、巴特沃斯或高斯型，后者无振铃效应）将尖峰置零；
+3. 做 2D IFFT 回到空间域得到复原图像。
 
-可以看到线性电源易于构建，但是效率很低，即使是中等规模的电源场景，开关电源的效率优势也可能相当显著
+### 混合噪声处理：高斯 + 椒盐
 
-1. 效率更高，同等功率发热更低，需要更小的散热器
-2. 通常不需要外加风扇主动散热
-3. 功率密度更高，体积更小
-4. 通常更轻
+- **为什么不能直接用均值滤波？** 均值滤波会把极端的黑白椒盐噪点（0 或 255）涂抹扩散成周围一片灰斑，同时严重模糊图像边缘。
+- **正确级联策略**：先用**中值滤波 (Median Filter)**（或自适应中值滤波）彻底剔除脉冲/椒盐离群点，再用**高斯低通 / 维纳 / 双边滤波**平滑剩余的高斯白噪声，兼顾降噪与边缘保持。
 
-但是也有值得考虑的缺点
+## 频域与代数去模糊复原
 
-- 开关电源的电气噪音很大
+### 逆滤波 (Inverse Filtering)
 
-更具体的说，开关电源的输出电压会高频变化，因此会向外辐射高频电磁波，造成辐射干扰。同时输出纹波可能会对外部敏感电路产生干扰，还会有传导噪声的问题。
+最直接的想法是在频域除以 $H(u,v)$：
+
+$$
+\hat{F}(u,v) = \frac{G(u,v)}{H(u,v)} = F(u,v) + \frac{N(u,v)}{H(u,v)}
+$$
+
+**致命缺陷**：即使完全已知 $H(u,v)$，只要在高频或运动模糊零点处 $H(u,v) \to 0$，噪声项 $\frac{N(u,v)}{H(u,v)}$ 就会被无限放大，直接淹没真实信号。
+
+工程补救办法是**径向受限逆滤波**：只在低频半径 $D(u,v) \le D_0$ 内做除法，高频直接截断。
+
+### 维纳滤波 (Wiener Filtering / MMSE)
+
+维纳滤波把图像和噪声均视为随机过程，以最小化均方误差 $e^2 = E\big[(f - \hat{f})^2\big]$ 为目标，得到最优线性估计：
+
+$$
+\begin{aligned}
+\hat{F}(u,v) &= \left[\frac{H^*(u,v)}{|H(u,v)|^2 + S_n(u,v)/S_f(u,v)}\right] G(u,v) \\[6pt]
+&\approx \left[\frac{1}{H(u,v)} \cdot \frac{|H(u,v)|^2}{|H(u,v)|^2 + K}\right] G(u,v)
+\end{aligned}
+$$
+
+其中 $S_n(u,v)$ 和 $S_f(u,v)$ 分别是噪声与原图的功率谱；当功率谱未知时，常用可调常数 $K$ 近似信噪比倒数。
+- 当 $S_n = 0$（无噪）时，维纳滤波自动退化为理想逆滤波；
+- 当 $H(u,v) \to 0$ 时，分母被 $K$ 兜底，滤波增益平滑趋近于 $0$，彻底避免噪声爆炸。
+
+### 约束最小二乘滤波 (CLSF / Regularized Restoration)
+
+维纳滤波需要知道信号和噪声功率谱，而**约束最小二乘滤波**只需要知道**噪声均值与方差**即可。它通过最小化复原图像的二阶粗糙度（拉普拉斯能量）来保证平滑性：
+
+$$
+\min_{\hat{f}} \sum_{x,y} \big[\nabla^2 \hat{f}(x,y)\big]^2 \qquad \text{s.t. } \|\mathbf{g} - \mathbf{H}\hat{\mathbf{f}}\|^2 = \|\mathbf{n}\|^2
+$$
+
+拉格朗日乘子法求得频域闭式解：
+
+$$
+\hat{F}(u,v) = \left[\frac{H^*(u,v)}{|H(u,v)|^2 + \gamma\,|P_e(u,v)|^2}\right] G(u,v)
+$$
+
+其中 $P_e(u,v)$ 是零填充后的离散拉普拉斯算子 $p = \begin{bmatrix}0&-1&0\\-1&4&-1\\0&-1&0\end{bmatrix}$ 的 DFT。噪声范数由 $\|\mathbf{n}\|^2 = MN(\sigma_n^2 + m_n^2)$ 估算，通过迭代调节正则化参数 $\gamma$ 直到残差范数满足 $\|\mathbf{r}\|^2 = \|\mathbf{n}\|^2 \pm a$。
+
+## 几何变换与齐次坐标
+
+几何变换改变像素的空间位置（配准、畸变校正、缩放旋转），通常配合最近邻/双线性/双三次插值完成灰度重采样。
+
+### 齐次坐标 (Homogeneous Coordinates)
+
+在普通二维坐标 $[x_1, x_2]^T$ 下，缩放、旋转、错切是矩阵乘法，而平移却是向量加法。引入**齐次坐标** $[x_1, x_2, 1]^T$ 后，所有二维**仿射变换 (Affine Transformation)** 都能统一写成单个 $3\times 3$ 矩阵乘法：
+
+$$
+\begin{bmatrix} x_1' \\ x_2' \\ 1 \end{bmatrix}
+= \begin{bmatrix} a_{11} & a_{12} & t_x \\ a_{21} & a_{22} & t_y \\ 0 & 0 & 1 \end{bmatrix}
+\begin{bmatrix} x_1 \\ x_2 \\ 1 \end{bmatrix}
+$$
+
+| 变换类型 | 变换矩阵 |
+| :--- | :--- |
+| **平移 (Translation)** | $\begin{bmatrix} 1 & 0 & t_x \\ 0 & 1 & t_y \\ 0 & 0 & 1 \end{bmatrix}$ |
+| **缩放 (Scaling)** | $\begin{bmatrix} s_x & 0 & 0 \\ 0 & s_y & 0 \\ 0 & 0 & 1 \end{bmatrix}$ |
+| **逆时针旋转 (Rotation $\theta$)** | $\begin{bmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{bmatrix}$ |
+| **错切 (Shear)** | $\begin{bmatrix} 1 & s_h & 0 \\ s_v & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$ |
+
+- **复合变换**：绕任意中心 $(\Delta x, \Delta y)$ 旋转 $\theta$，只需把三个矩阵串联：**先平移到原点 $\to$ 绕原点旋转 $\to$ 平移回原位**：
+  $$M = T(\Delta x, \Delta y)\, R(\theta)\, T(-\Delta x, -\Delta y)$$
+- **仿射不变量**：仿射变换保持**共线性、平行性、共线线段长度比以及重心**不变；若矩阵最后一行非 $[0, 0, 1]$，则推广为**透视变换 (Perspective / Projective Transformation)**（平行线不再保持平行，产生灭点）。

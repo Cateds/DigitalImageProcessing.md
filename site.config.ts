@@ -21,7 +21,6 @@ export default defineSiteConfig({
       external: true,
     },
     { label: "Author", href: "https://cateds.github.io/", external: true },
-    { label: "StudyHub", href: "https://www.study-hub.store/", external: true },
   ],
   sidebar: [
     {

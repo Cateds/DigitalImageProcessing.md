@@ -603,20 +603,21 @@ html[data-theme="dark"] .dip-prose pre.astro-code span {
 
 /* Tables */
 .dip-prose table {
-  width: 100%;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: separate;
   border-spacing: 0;
-  margin: 1.35rem 0;
+  margin: 1.35rem auto;
   font-size: 0.91rem;
   border-radius: 16px;
-  overflow: hidden;
   background: var(--md-surface-container-low);
 }
 
 @media (max-width: 639px) {
   .dip-prose table {
-    display: block;
-    overflow-x: auto;
     font-size: 0.85rem;
   }
 }
@@ -634,7 +635,69 @@ html[data-theme="dark"] .dip-prose pre.astro-code span {
 
 .dip-prose th {
   font-weight: 620;
+  white-space: nowrap;
   color: var(--md-on-surface-variant);
+  background: var(--md-surface-container);
+}
+
+/* Details / Disclosure — MD3 Neutral tonal container */
+.dip-prose details {
+  margin: 1.35rem 0;
+  padding: 0.85rem 1.2rem;
+  border-radius: 16px;
+  border: 0;
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  transition: background-color 180ms var(--ease-expressive);
+}
+
+.dip-prose details[open] {
+  padding-bottom: 1.05rem;
+}
+
+.dip-prose details > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--md-on-surface);
+  user-select: none;
+}
+
+.dip-prose details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dip-prose details > summary::before {
+  content: "";
+  width: 0.48rem;
+  height: 0.48rem;
+  flex-shrink: 0;
+  border-right: 1.8px solid var(--md-primary);
+  border-bottom: 1.8px solid var(--md-primary);
+  transform: rotate(-45deg);
+  transition: transform 200ms var(--ease-expressive);
+}
+
+.dip-prose details[open] > summary::before {
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.dip-prose details[open] > summary {
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.dip-prose details > :last-child {
+  margin-bottom: 0;
+}
+
+.dip-prose details .katex-display,
+.dip-prose details table {
   background: var(--md-surface-container);
 }
 
