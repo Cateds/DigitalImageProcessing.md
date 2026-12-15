@@ -85,3 +85,4 @@ jobs:
           body: ${{ steps.changelog.outputs.log }}
           files: |
             pdf-output/*.pdf
+            dist/llms*.txt
