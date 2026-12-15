@@ -50,8 +50,9 @@ const ROOT = path.resolve(BUILD_DIR);
 const DOCS_DIR = path.resolve("docs");
 const OUTPUT_PATH = path.resolve(OUTPUT_DIR, OUTPUT_FILE);
 
-// A4 去掉左右各 2cm 页边距后的打印区宽度（CSS px，1in = 96px）
-const PRINTABLE_WIDTH = Math.round(((21 - 2 - 2) / 2.54) * 96);
+const MARGIN_CM = 1.65;
+// A4 去掉左右页边距后的打印区宽度（CSS px，1in = 96px）
+const PRINTABLE_WIDTH = Math.round(((21 - MARGIN_CM * 2) / 2.54) * 96);
 
 const SKIP_BUILD = process.argv.includes("--skip-build");
 const CI = process.env.CI === "true";
@@ -281,6 +282,7 @@ async function main() {
             const title = h1?.textContent ?? document.title.split(" · ")[0] ?? "";
             h1?.remove();
 
+
             // 独立图片包装为 figure 防止跨栏裁切
             clone.querySelectorAll("p").forEach((paragraph) => {
               const images = paragraph.querySelectorAll("img");
@@ -368,7 +370,7 @@ async function main() {
     const pdfPage = await browser.newPage();
     await pdfPage.setViewportSize({
       width: PRINTABLE_WIDTH,
-      height: Math.round(((29.7 - 2 - 2) / 2.54) * 96),
+      height: Math.round(((29.7 - MARGIN_CM * 2) / 2.54) * 96),
     });
 
     try {
@@ -390,19 +392,81 @@ async function main() {
             });
           }),
         );
+
+        // 自动缩放超出栏宽的 KaTeX 行间公式，避免在 MD3 圆角卡片内溢出裁切
+        document.querySelectorAll<HTMLElement>(".a-content .katex-display").forEach((block) => {
+          const inner = block.querySelector<HTMLElement>(".katex");
+          if (!inner) return;
+          const cs = getComputedStyle(block);
+          const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+          const avail = block.clientWidth - padX;
+          const actual = inner.scrollWidth;
+          if (avail > 0 && actual > avail + 1) {
+            const scale = Math.max(0.58, (avail - 4) / actual);
+            inner.style.fontSize = `${(scale * 100).toFixed(1)}%`;
+          }
+        });
+
+        // 单栏内若表格因矩阵等不可折行内容超出实际栏宽，自动微缩字号防裁切
+        document.querySelectorAll<HTMLTableElement>(".a-content table").forEach((table) => {
+          const content = table.closest<HTMLElement>(".a-content");
+          if (!content) return;
+          const contentStyle = getComputedStyle(content);
+          const colGap = parseFloat(contentStyle.columnGap) || 32;
+          let colWidth = (content.clientWidth - colGap) / 2;
+          // 如果表格在 details 内部，扣除 details 左右内边距
+          let ancestor = table.parentElement;
+          while (ancestor && ancestor !== content) {
+            const st = getComputedStyle(ancestor);
+            colWidth -= (parseFloat(st.paddingLeft) || 0) + (parseFloat(st.paddingRight) || 0);
+            ancestor = ancestor.parentElement;
+          }
+          const actual = table.scrollWidth;
+          if (colWidth > 0 && actual > colWidth + 1) {
+            const baseFont = parseFloat(getComputedStyle(table).fontSize) || 10;
+            const scale = Math.max(0.65, (colWidth - 2) / actual);
+            table.style.fontSize = `${(baseFont * scale).toFixed(2)}px`;
+            table.querySelectorAll<HTMLElement>("th, td").forEach((cell) => {
+              cell.style.padding = "0.26em 0.34em";
+            });
+          }
+        });
       });
 
-      await pdfPage.pdf({
-        path: OUTPUT_PATH,
-        format: "A4",
+      const pdfOptions = {
+        format: "A4" as const,
         printBackground: true,
         displayHeaderFooter: true,
         headerTemplate: "<div></div>",
         footerTemplate: `<div style="width:100%;text-align:center;color:#767d80;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:8pt;">
           - <span class="pageNumber"></span> -
         </div>`,
-        margin: { top: "2cm", bottom: "2cm", left: "2cm", right: "2cm" },
-      });
+        margin: {
+          top: `${MARGIN_CM}cm`,
+          bottom: `${MARGIN_CM}cm`,
+          left: `${MARGIN_CM}cm`,
+          right: `${MARGIN_CM}cm`,
+        },
+      };
+
+      // 第一遍：内存生成草稿 PDF，提取每个章节锚点（page-0, page-1, ...）的真实页码
+      const draftPdf = await pdfPage.pdf(pdfOptions);
+      const pageMap = extractNamedDestPages(draftPdf);
+
+      // 将精确页码回填到目录，再输出最终 PDF
+      if (Object.keys(pageMap).length > 0) {
+        await pdfPage.evaluate((map) => {
+          document.querySelectorAll<HTMLAnchorElement>(".toc a[data-target]").forEach((anchor) => {
+            const target = anchor.dataset.target;
+            const pageEl = anchor.querySelector<HTMLElement>(".toc-page");
+            if (target && pageEl && map[target] != null) {
+              pageEl.textContent = String(map[target]);
+            }
+          });
+        }, pageMap);
+      }
+
+      await pdfPage.pdf({ ...pdfOptions, path: OUTPUT_PATH });
     } finally {
       await pdfPage.close();
       try {
@@ -418,6 +482,55 @@ async function main() {
     await browser.close();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+}
+
+/** 从 Chromium 生成的 PDF 二进制中解析 /Catalog -> /Pages 与 /Dests，提取每个锚点的精确 1-based 页码 */
+function extractNamedDestPages(pdfBuffer: Buffer): Record<string, number> {
+  const text = pdfBuffer.toString("latin1");
+  const objs = new Map<number, string>();
+  const objRegex = /(\d+)\s+0\s+obj\b([\s\S]*?)endobj/g;
+  let match: RegExpExecArray | null;
+  while ((match = objRegex.exec(text)) !== null) {
+    objs.set(Number(match[1]), match[2]);
+  }
+
+  let catalogBody = "";
+  for (const body of objs.values()) {
+    if (body.includes("/Type /Catalog")) {
+      catalogBody = body;
+      break;
+    }
+  }
+  if (!catalogBody) return {};
+
+  const pagesMatch = catalogBody.match(/\/Pages\s+(\d+)\s+0\s+R/);
+  const destsMatch = catalogBody.match(/\/Dests\s+(\d+)\s+0\s+R/);
+  if (!pagesMatch || !destsMatch) return {};
+
+  const pageOrder: number[] = [];
+  const walkPages = (objId: number) => {
+    const body = objs.get(objId) ?? "";
+    const kidsMatch = body.match(/\/Kids\s*\[([^\]]+)\]/);
+    if (kidsMatch) {
+      for (const kid of kidsMatch[1].matchAll(/(\d+)\s+0\s+R/g)) {
+        walkPages(Number(kid[1]));
+      }
+    } else if (body.includes("/Type /Page")) {
+      pageOrder.push(objId);
+    }
+  };
+  walkPages(Number(pagesMatch[1]));
+
+  const pageNumById = new Map<number, number>();
+  pageOrder.forEach((id, idx) => pageNumById.set(id, idx + 1));
+
+  const destsBody = objs.get(Number(destsMatch[1])) ?? "";
+  const result: Record<string, number> = {};
+  for (const entry of destsBody.matchAll(/\/([A-Za-z0-9_-]+)\s*\[\s*(\d+)\s+0\s+R/g)) {
+    const pageNum = pageNumById.get(Number(entry[2]));
+    if (pageNum) result[entry[1]] = pageNum;
+  }
+  return result;
 }
 
 main().catch((error) => {

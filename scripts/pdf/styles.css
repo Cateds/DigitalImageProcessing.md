@@ -1,8 +1,10 @@
 /*
- * DIP.md PDF 排版样式
+ * DIP.md PDF 排版样式 — 与网页端统一的 MD3 Neutral (Single-Hue Low-Saturation Monet) 设计语言
  *
- * 复用站点构建出来的 CSS（字体、Shiki、KaTeX、表格和提示块），
- * 本文件负责打印版式：封面、目录、A4 双栏、分页与尺寸覆盖。
+ * 设计原则：
+ * - 完整延续网页端 global.css 的 MD3 Neutral 莫奈色板、圆角层级、无左竖钩卡片与语义 Callout；
+ * - 封面复刻主页 HomeLayout + DipHeroFigure 视觉；
+ * - 兼顾 A4 双栏打印：平衡双栏、宽表跨两栏、KaTeX 自动缩放防溢出、长卡片跨栏圆角保护。
  */
 
 @page {
@@ -10,222 +12,266 @@
 }
 
 :root {
-  --pdf-brand-deep: #395c5a;
-  --pdf-brand: #4e7371;
-  --pdf-accent: #967259;
-  --pdf-text: #1b1e1f;
-  --pdf-text-soft: #52585a;
-  --pdf-text-faint: #767d80;
-  --pdf-border: #d5dddd;
-  --pdf-border-strong: #b4c1c0;
-  --pdf-divider: #e4e9e9;
-  --pdf-surface: #ffffff;
-  --pdf-canvas: #f4f6f6;
-  --pdf-font-body: "Inter", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
-  --pdf-font-serif: "Newsreader", "Noto Serif SC", "Songti SC", Georgia, serif;
-  --pdf-font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, "Cascadia Code", monospace;
+  --md-surface: #fafbfa;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f2f3f3;
+  --md-surface-container: #eaeced;
+  --md-surface-container-high: #e2e4e5;
+  --md-surface-container-highest: #d9dcdd;
+
+  --md-on-surface: #1b1e1f;
+  --md-on-surface-variant: #52585a;
+  --md-on-surface-muted: #767d80;
+
+  --md-primary: #4e7371;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #dde8e7;
+  --md-on-primary-container: #1f3938;
+  --title-deep: #395c5a;
+  --title-bright: #739997;
+
+  --md-tertiary: #756b8a;
+  --md-tertiary-container: #ece9f3;
+  --md-on-tertiary-container: #332c44;
+
+  --md-sage: #587563;
+  --md-sage-container: #e6eee9;
+  --md-on-sage-container: #22382b;
+
+  --md-ochre: #967259;
+  --md-ochre-container: #f2eae4;
+  --md-on-ochre-container: #422c1d;
+
+  --md-rose: #946062;
+  --md-rose-container: #f3e8e8;
+  --md-on-rose-container: #452425;
+
+  --md-outline-variant: rgba(27, 30, 31, 0.09);
+
+  --font-display:
+    "Newsreader", "Iowan Old Style", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-sans:
+    "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --font-mono:
+    "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--pdf-surface);
-  color: var(--pdf-text);
+  background: #ffffff;
+  color: var(--md-on-surface);
 }
 
 body {
-  font-family: var(--pdf-font-body);
-  font-size: 9.6pt;
-  line-height: 1.72;
+  font-family: var(--font-sans);
+  font-size: 9pt;
+  line-height: 1.68;
   text-rendering: optimizeLegibility;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
 a {
-  color: var(--pdf-brand-deep);
+  color: var(--md-primary);
 }
 
-/* ── 封面 ── */
+/* ── 封面（极简 MD3 Neutral 莫奈排版，无外框卡片）── */
 
 .cover {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  min-height: 25.2cm;
+  justify-content: space-between;
+  min-height: 25.8cm;
+  padding: 2cm 0.2cm 0.4cm;
   break-after: page;
 }
 
-.cover-body {
-  max-width: 14.5cm;
+.cover-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: auto 0;
 }
 
-.cover .kicker {
-  display: flex;
+.cover-pill,
+.toc-pill {
+  display: inline-flex;
   align-items: center;
-  gap: 8pt;
-  margin: 0 0 1.1cm;
-  color: var(--pdf-brand-deep);
-  font: 600 8pt/1 var(--pdf-font-mono);
-  letter-spacing: 0.2em;
+  gap: 6pt;
+  padding: 4.5pt 11pt;
+  border-radius: 9999px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font: 500 8pt/1 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.cover .kicker::before {
-  content: "";
-  width: 7pt;
-  height: 7pt;
-  border-radius: 2px;
-  background: var(--pdf-brand);
+.cover-pill-dot {
+  width: 5pt;
+  height: 5pt;
+  border-radius: 9999px;
+  background: var(--md-primary);
 }
 
-.cover h1 {
-  max-width: 14cm;
-  margin: 0;
-  color: var(--pdf-text);
-  font-family: var(--pdf-font-serif);
-  font-size: 33pt;
+.cover-title {
+  margin: 0.85cm 0 0;
+  font-family: var(--font-display);
+  font-size: 38pt;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.24;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--title-deep);
 }
 
-.cover .sub {
-  max-width: 13cm;
-  margin: 0.42cm 0 0;
-  color: var(--pdf-text-soft);
-  font-family: var(--pdf-font-serif);
-  font-size: 12.5pt;
-  font-style: italic;
-  line-height: 1.5;
-}
-
-.cover-rule {
-  position: relative;
-  width: 100%;
-  height: 1px;
-  margin: 1.6cm 0 0.8cm;
-  background: var(--pdf-border);
-}
-
-.cover-rule span {
-  position: absolute;
-  top: -3pt;
-  left: 0;
-  width: 7pt;
-  height: 7pt;
-  border-radius: 2px;
-  background: var(--pdf-brand);
-}
-
-.cover .author,
-.cover .date {
-  margin: 0;
-  color: var(--pdf-text-faint);
-  font: 500 9pt/1.7 var(--pdf-font-mono);
-  letter-spacing: 0.04em;
-}
-
-.cover .license {
-  margin: 0.7cm 0 0;
-  color: var(--pdf-text-faint);
-  font-size: 8.4pt;
-  font-weight: 500;
-}
-
-.cover .license a {
-  color: var(--pdf-brand-deep);
+.cover-zh {
+  margin: 0.32cm 0 0;
+  font-family: var(--font-display);
+  font-size: 21pt;
   font-weight: 600;
-  text-decoration: none;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--md-on-surface);
 }
 
-.cover .links {
+.cover-accent {
+  width: 2.2cm;
+  height: 3pt;
+  margin: 0.9cm 0 0.7cm;
+  border-radius: 9999px;
+  background: var(--md-primary);
+}
+
+.cover-tagline {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 10.2pt;
+  line-height: 1.7;
+  color: var(--md-on-surface-variant);
+}
+
+.cover-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 7pt;
-  margin-top: 1.4cm;
+  gap: 8pt;
+  margin-top: 0.85cm;
 }
 
-.cover .links a {
+.cover-btn-primary,
+.cover-btn-tonal {
   display: inline-flex;
   align-items: center;
-  gap: 5pt;
-  padding: 4pt 10pt;
-  border: 1px solid var(--pdf-border);
-  border-radius: 999px;
-  background: var(--pdf-surface);
-  color: var(--pdf-text);
-  font-size: 8.4pt;
+  gap: 5.5pt;
+  padding: 6.5pt 14pt;
+  border-radius: 9999px;
+  font-size: 8.6pt;
   font-weight: 600;
   text-decoration: none;
 }
 
-.cover .links a svg {
+.cover-btn-primary {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+.cover-btn-tonal {
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+}
+
+.cover-btn-primary svg,
+.cover-btn-tonal svg {
   width: 11pt;
   height: 11pt;
   fill: none;
-  stroke: var(--pdf-brand);
+  stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
 }
 
-.cover-foot {
-  margin: auto 0 0;
-  padding-top: 1cm;
-  color: var(--pdf-text-faint);
-  font: 500 7.6pt/1.4 var(--pdf-font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.cover-footer {
+  padding-top: 0.55cm;
+  border-top: 1px solid var(--md-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 3pt;
 }
 
-/* ── 目录 ── */
+.cover-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6pt;
+  font: 500 8.2pt/1.5 var(--font-mono);
+  color: var(--md-on-surface-variant);
+}
+
+.cover-meta-row strong {
+  color: var(--md-on-surface);
+  font-weight: 600;
+}
+
+.cover-meta-license {
+  font-size: 7.8pt;
+  color: var(--md-on-surface-muted);
+}
+
+.cover-meta-license a {
+  color: var(--md-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ── 目录（MD3 Tonal 分组卡片 + 真实页码）── */
 
 .toc {
   break-after: page;
 }
 
-.toc-kicker {
-  margin: 0 0 4pt;
-  color: var(--pdf-brand-deep);
-  font: 600 8pt/1 var(--pdf-font-mono);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
 .toc h2 {
-  margin: 0 0 0.9cm;
+  margin: 0.35cm 0 0.7cm;
   padding-bottom: 8pt;
-  border-bottom: 1px dotted var(--pdf-border-strong);
-  font-family: var(--pdf-font-serif);
-  font-size: 24pt;
+  border-bottom: 1px solid var(--md-outline-variant);
+  font-family: var(--font-display);
+  font-size: 22pt;
   font-weight: 600;
   letter-spacing: -0.02em;
+  color: var(--md-on-surface);
 }
 
 .toc-group {
   break-inside: avoid;
-  margin: 0 0 0.7cm;
-  padding-left: 12pt;
-  border-left: 2px solid var(--pdf-brand);
+  margin: 0 0 0.55cm;
+  padding: 0.48cm 0.6cm 0.42cm;
+  border-radius: 16px;
+  background: var(--md-surface-container-low);
 }
 
 .toc-group h3 {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8pt;
-  margin: 0 0 5pt;
-  color: var(--pdf-text);
-  font-family: var(--pdf-font-serif);
-  font-size: 12pt;
+  margin: 0 0 8pt;
+  color: var(--md-on-surface);
+  font-family: var(--font-display);
+  font-size: 11.8pt;
   font-weight: 600;
 }
 
 .toc-index {
-  color: var(--pdf-text-faint);
-  font: 500 7pt/1 var(--pdf-font-mono);
-  letter-spacing: 0.14em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2pt 7pt;
+  border-radius: 9999px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font: 600 7.2pt/1.1 var(--font-mono);
+  letter-spacing: 0.06em;
 }
 
 .toc ul {
@@ -235,29 +281,37 @@ a {
 }
 
 .toc li {
-  border-top: 1px dotted var(--pdf-divider);
-  font-size: 9.2pt;
-}
-
-.toc li:first-child {
-  border-top: 0;
+  font-size: 9pt;
 }
 
 .toc li a {
   display: flex;
   align-items: baseline;
   gap: 8pt;
-  padding: 3.4pt 0;
-  color: var(--pdf-text);
+  padding: 4.5pt 2pt;
+  color: var(--md-on-surface);
   text-decoration: none;
+}
+
+.toc-title {
+  flex-shrink: 1;
 }
 
 .toc-dots {
   flex: 1;
-  border-bottom: 1px dotted var(--pdf-border);
+  min-width: 16pt;
+  border-bottom: 1px dotted rgba(27, 30, 31, 0.22);
 }
 
-/* ── 文章 ── */
+.toc-page {
+  flex-shrink: 0;
+  min-width: 16pt;
+  text-align: right;
+  font: 600 8.2pt/1 var(--font-mono);
+  color: var(--md-primary);
+}
+
+/* ── 文章页眉 ── */
 
 .article {
   break-before: page;
@@ -268,50 +322,54 @@ a {
 }
 
 .part-label {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6pt;
-  margin: 0 0 10pt;
-  color: var(--pdf-brand-deep);
-  font: 600 7.6pt/1 var(--pdf-font-mono);
-  letter-spacing: 0.18em;
+  gap: 5.5pt;
+  margin: 0 0 8pt;
+  padding: 3pt 9pt;
+  border-radius: 9999px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font: 600 7.2pt/1 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .part-label span {
-  width: 6pt;
-  height: 6pt;
-  border-radius: 1.5px;
-  background: var(--pdf-brand);
+  width: 4.5pt;
+  height: 4.5pt;
+  border-radius: 9999px;
+  background: var(--md-primary);
 }
 
 .a-title {
-  margin: 0 0 0.55cm;
-  padding-bottom: 9pt;
-  border-bottom: 1px dotted var(--pdf-border-strong);
-  color: var(--pdf-text);
-  font-family: var(--pdf-font-serif);
-  font-size: 22pt;
+  margin: 0 0 0.45cm;
+  padding-bottom: 8pt;
+  border-bottom: 1px solid var(--md-outline-variant);
+  color: var(--md-on-surface);
+  font-family: var(--font-display);
+  font-size: 20pt;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.28;
+  letter-spacing: -0.022em;
+  line-height: 1.24;
   break-after: avoid;
 }
 
-/* ── 正文：双栏 ── */
+/* ── 正文：MD3 Neutral 平衡双栏 ── */
 
 .a-content {
   min-height: 0;
   column-count: 2;
-  column-fill: auto;
-  column-gap: 1.15cm;
-  column-rule: 1px solid var(--pdf-divider);
-  color: var(--pdf-text);
-  font-size: 9.2pt;
-  line-height: 1.72;
+  column-fill: balance;
+  column-gap: 0.85cm;
+  column-rule: 1px solid var(--md-outline-variant);
+  color: var(--md-on-surface);
+  font-size: 8.7pt;
+  line-height: 1.68;
   orphans: 3;
   widows: 3;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .a-content > :first-child {
@@ -325,89 +383,105 @@ a {
 .a-content h5,
 .a-content h6 {
   break-after: avoid;
-  color: var(--pdf-text);
-  font-family: var(--pdf-font-serif);
+  color: var(--md-on-surface);
+  font-family: var(--font-display);
   font-weight: 600;
   line-height: 1.32;
 }
 
 .a-content h2 {
-  margin: 1.2em 0 0.45em;
-  padding: 0.45em 0 0;
-  border-top: 1px solid var(--pdf-divider);
-  border-bottom: 0;
-  font-size: 13.8pt;
-  letter-spacing: -0.012em;
+  margin: 1.15em 0 0.48em;
+  padding: 0 0 0.28em;
+  border-top: 0;
+  border-bottom: 1px solid var(--md-outline-variant);
+  font-size: 12.4pt;
+  letter-spacing: -0.015em;
 }
 
 .a-content h3 {
-  margin: 1em 0 0.3em;
-  font-size: 11pt;
+  margin: 0.92em 0 0.3em;
+  font-size: 10.2pt;
+  letter-spacing: -0.01em;
 }
 
 .a-content h4 {
-  margin: 0.85em 0 0.24em;
-  font-size: 9.8pt;
+  margin: 0.72em 0 0.22em;
+  font-family: var(--font-sans);
+  font-size: 9pt;
+  color: var(--md-on-surface-variant);
 }
 
 .a-content p {
-  margin: 0.45em 0;
-  text-align: justify;
+  margin: 0.44em 0;
 }
 
 .a-content a {
-  color: var(--pdf-brand-deep);
+  color: var(--md-primary);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--pdf-brand) 55%, transparent);
-  text-decoration-style: dotted;
-  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--md-primary) 42%, transparent);
   text-underline-offset: 2pt;
 }
 
 .a-content strong {
-  color: var(--pdf-text);
-  font-weight: 700;
+  color: var(--md-on-surface);
+  font-weight: 650;
 }
 
 .a-content ul,
 .a-content ol {
-  margin: 0.42em 0;
-  padding-left: 1.3em;
+  margin: 0.38em 0;
+  padding-left: 1.25em;
 }
 
 .a-content li {
-  margin: 0.18em 0;
+  margin: 0.16em 0;
 }
 
-/* ── 代码 ── */
+.a-content li::marker {
+  color: var(--md-on-surface-muted);
+}
+
+.a-content li > ul,
+.a-content li > ol {
+  margin: 0.12em 0;
+}
+
+/* ── 代码（MD3 Tonal）── */
 
 .a-content pre {
   margin: 0.55em 0;
-  padding: 0.5em 0.65em;
-  border-radius: 8px;
-  font: 7.2pt/1.55 var(--pdf-font-mono);
+  padding: 0.55em 0.72em;
+  border: 0;
+  border-radius: 10px;
+  background: var(--md-surface-container-low) !important;
+  font: 7.3pt/1.52 var(--font-mono);
   white-space: pre-wrap;
   overflow: visible;
-  break-inside: auto;
+  break-inside: avoid;
 }
 
-.a-content code:not(pre code) {
+.a-content :not(pre) > code {
+  font-family: var(--font-mono);
   font-size: 0.84em;
-  padding: 0.06em 0.28em;
+  padding: 0.08em 0.32em;
+  border-radius: 5px;
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
 }
 
-/* ── 表格 ── */
+/* ── 表格（MD3 圆角 Tonal 表格，单栏内可跨页/跨栏中断并保留表头）── */
 
 .a-content table {
   display: table;
   width: 100%;
   max-width: 100%;
   margin: 0.65em auto;
-  border-collapse: collapse;
-  border-radius: 0;
-  overflow: visible;
-  font-size: 7.5pt;
-  line-height: 1.42;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 10px;
+  background: var(--md-surface-container-low);
+  font-size: 7.4pt;
+  line-height: 1.44;
   break-inside: auto;
 }
 
@@ -421,66 +495,206 @@ a {
 
 .a-content th,
 .a-content td {
-  padding: 0.3em 0.45em;
-  border: 1px solid var(--pdf-border);
+  padding: 0.36em 0.5em;
+  border: 0;
+  border-bottom: 1px solid var(--md-outline-variant);
   white-space: normal;
-  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow-wrap: break-word;
+  vertical-align: middle;
 }
 
-/* ── 引用、提示块、双层折叠块 ── */
+.a-content th {
+  background: var(--md-surface-container);
+  color: var(--md-on-surface-variant);
+  font-weight: 620;
+}
+
+.a-content thead tr:first-child th:first-child {
+  border-top-left-radius: 10px;
+}
+
+.a-content thead tr:first-child th:last-child {
+  border-top-right-radius: 10px;
+}
+
+.a-content tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.a-content tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 10px;
+}
+
+.a-content tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 10px;
+}
+
+/* ── 引用与 Callout（MD3 圆角 Tonal 容器，零左竖钩）── */
 
 .a-content blockquote {
-  margin: 0.6em 0;
-  padding: 0.45em 0.75em;
-  border-radius: 8px;
+  margin: 0.55em 0 0.7em;
+  padding: 0.55em 0.78em;
+  border: 0;
+  border-radius: 10px;
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface-variant);
+  font-style: normal;
   break-inside: avoid;
+}
+
+.a-content blockquote p:last-child {
+  margin-bottom: 0;
 }
 
 .a-content .markdown-alert {
   break-inside: avoid;
-  margin: 0.6em 0 !important;
-  padding: 0.5em 0.72em !important;
-  border-radius: 8px !important;
+  margin: 0.65em 0 !important;
+  padding: 0.58em 0.78em !important;
+  border: 0 !important;
+  border-radius: 11px !important;
 }
 
 .a-content .markdown-alert .markdown-alert-title {
-  font-size: 7.2pt !important;
+  margin: 0 0 0.25em !important;
+  font-size: 7.3pt !important;
+  font-weight: 680 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
 }
+
+.a-content .markdown-alert p:last-child {
+  margin-bottom: 0 !important;
+}
+
+.a-content .markdown-alert-note {
+  background: var(--md-primary-container) !important;
+  color: var(--md-on-primary-container) !important;
+}
+.a-content .markdown-alert-note .markdown-alert-title {
+  color: var(--md-primary) !important;
+}
+
+.a-content .markdown-alert-tip {
+  background: var(--md-sage-container) !important;
+  color: var(--md-on-sage-container) !important;
+}
+.a-content .markdown-alert-tip .markdown-alert-title {
+  color: var(--md-sage) !important;
+}
+
+.a-content .markdown-alert-important {
+  background: var(--md-tertiary-container) !important;
+  color: var(--md-on-tertiary-container) !important;
+}
+.a-content .markdown-alert-important .markdown-alert-title {
+  color: var(--md-tertiary) !important;
+}
+
+.a-content .markdown-alert-warning {
+  background: var(--md-ochre-container) !important;
+  color: var(--md-on-ochre-container) !important;
+}
+.a-content .markdown-alert-warning .markdown-alert-title {
+  color: var(--md-ochre) !important;
+}
+
+.a-content .markdown-alert-caution {
+  background: var(--md-rose-container) !important;
+  color: var(--md-on-rose-container) !important;
+}
+.a-content .markdown-alert-caution .markdown-alert-title {
+  color: var(--md-rose) !important;
+}
+
+/* ── 折叠块与双层例题（MD3 Tonal 嵌套卡片，与 global.css 一致）── */
 
 .a-content details {
-  margin: 0.6em 0;
-  padding: 0.5em 0.7em;
-  border-radius: 8px;
-  background: var(--pdf-canvas);
+  margin: 0.65em 0;
+  padding: 0.55em 0.78em;
+  border: 0;
+  border-radius: 11px;
+  background: var(--md-surface-container-low) !important;
+  color: var(--md-on-surface);
+  break-inside: auto;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
-.a-content details details {
-  margin: 0.5em 0 0;
-  padding: 0.45em 0.65em;
-  background: #ebefef;
+.a-content details[open] {
+  padding-bottom: 0.65em;
 }
 
 .a-content details > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0 0 0.5em;
+  padding: 0 0 0.4em;
+  border-bottom: 1px solid var(--md-outline-variant);
   font-size: 8.6pt;
+  font-weight: 620;
+  color: var(--md-on-surface);
   break-after: avoid;
 }
 
-/* ── 图片与 KaTeX 公式 ── */
+.a-content details > summary::before {
+  content: "";
+  width: 0.36rem;
+  height: 0.36rem;
+  flex-shrink: 0;
+  border-right: 1.5px solid var(--md-primary);
+  border-bottom: 1.5px solid var(--md-primary);
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.a-content details > :last-child {
+  margin-bottom: 0;
+}
+
+.a-content details .katex-display,
+.a-content details table {
+  background: var(--md-surface-container) !important;
+}
+
+.a-content details details {
+  margin: 0.55em 0 0;
+  padding: 0.48em 0.7em;
+  border-radius: 9px;
+  background: var(--md-surface-container) !important;
+}
+
+.a-content details details[open] {
+  padding-bottom: 0.55em;
+}
+
+.a-content details details > summary {
+  font-size: 8.3pt;
+  color: var(--md-primary);
+}
+
+.a-content details details .katex-display,
+.a-content details details table {
+  background: var(--md-surface-container-high) !important;
+}
+
+/* ── 图片 ── */
 
 .a-content img {
   display: block;
   max-width: 100%;
-  max-height: 8.5cm;
+  max-height: 7.8cm;
   height: auto;
-  margin: 0.6em auto;
-  border-radius: 8px;
+  margin: 0.55em auto;
+  border-radius: 10px;
+  background: #f8f9f9;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
 .a-content .pdf-image {
   display: block;
-  margin: 0.6em 0;
+  margin: 0.55em 0;
   break-inside: avoid;
   page-break-inside: avoid;
   text-align: center;
@@ -490,13 +704,21 @@ a {
   margin: 0 auto;
 }
 
+/* ── KaTeX 行间公式（MD3 Tonal 圆角底色 + 自动缩放防裁切）── */
+
 .a-content .katex-display {
   margin: 0.55em 0;
-  padding: 0.4em 0.35em;
-  border-radius: 8px;
+  padding: 0.42em 0.45em;
+  border-radius: 10px;
+  background: var(--md-surface-container-low);
   overflow: visible;
-  font-size: 0.88em;
+  text-align: center;
   break-inside: avoid;
+}
+
+.a-content .katex-display > .katex {
+  display: inline-block;
+  transform-origin: center center;
 }
 
 .a-content .katex {
