@@ -109,6 +109,7 @@ export default function GlassToc({ headings }: GlassTocProps) {
                 role="tab"
                 aria-selected={active}
                 href={`#${heading.slug}`}
+                draggable={false}
                 onClick={(e) => handleSelect(e, heading.slug)}
                 className={`relative block py-1.5 rounded-[12px] select-none no-underline transition-colors duration-200 [[data-glass-moving]_&]:transition-none ${
                   heading.depth === 3 ? "pl-5 pr-2.5" : "px-2.5"

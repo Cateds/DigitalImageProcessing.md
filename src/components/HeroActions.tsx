@@ -26,6 +26,7 @@ export default function HeroActions({ actions }: { actions: HeroActionItem[] }) 
           >
             <a
               href={action.href}
+              draggable={false}
               target={action.external ? "_blank" : undefined}
               rel={action.external ? "noreferrer" : undefined}
               className="inline-flex items-center gap-2 no-underline"

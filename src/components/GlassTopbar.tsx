@@ -144,6 +144,7 @@ export default function GlassTopbar({
                     role="tab"
                     aria-selected={selected}
                     href={item.href}
+                    draggable={false}
                     target={item.external ? "_blank" : undefined}
                     rel={item.external ? "noreferrer" : undefined}
                     onClick={() => {

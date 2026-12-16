@@ -89,6 +89,7 @@ export default function GlassSidebar({ groups, currentId }: GlassSidebarProps) {
                         aria-selected={active}
                         aria-current={active ? "page" : undefined}
                         href={item.href}
+                        draggable={false}
                         onClick={() => setActiveId(item.id)}
                         className={`relative block px-3 py-1.5 rounded-[14px] text-[13.5px] leading-snug select-none no-underline transition-colors duration-200 [[data-glass-moving]_&]:transition-none ${
                           active

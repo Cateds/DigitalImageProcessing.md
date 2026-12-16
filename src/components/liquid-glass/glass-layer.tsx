@@ -293,7 +293,7 @@ ${TEMPO_CSS}
 @layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 /* No grey flash on a tap: the glass answers the press itself. */
-[data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
+[data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
 [data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @keyframes glass-marquee{to{transform:translateX(-50%)}}
 [data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
@@ -1251,6 +1251,8 @@ export function GlassLayer({
       hovered = false
       dirty()
     }
+    // The glass owns press-and-drag; keep the browser from starting a native link/text drag instead.
+    const onDragStart = (e: DragEvent) => e.preventDefault()
     const target: HTMLElement = (trigger ? host.closest<HTMLElement>(trigger) : null) ?? host
     if (target !== host) view.pressArea = target
     target.addEventListener('pointerdown', onDown)
@@ -1258,6 +1260,7 @@ export function GlassLayer({
     target.addEventListener('pointercancel', onUp)
     target.addEventListener('pointerenter', onEnter)
     target.addEventListener('pointerleave', onLeave)
+    target.addEventListener('dragstart', onDragStart)
     const io = new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting
       dirty()
@@ -1311,6 +1314,7 @@ export function GlassLayer({
       target.removeEventListener('pointercancel', onUp)
       target.removeEventListener('pointerenter', onEnter)
       target.removeEventListener('pointerleave', onLeave)
+      target.removeEventListener('dragstart', onDragStart)
       delete host.dataset.glassReady
       delete host.dataset.glassTone
       host.style.removeProperty('--glass-bend')

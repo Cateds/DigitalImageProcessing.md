@@ -81,6 +81,7 @@ export default function KineticGlassButton({
       {
         ...rest,
         "data-glass-host": "",
+        draggable: false,
         className: `${classes} ${child.props.className ?? ""} ${className}`,
       } as Record<string, unknown>,
       content(child.props.children),

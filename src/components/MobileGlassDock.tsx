@@ -399,6 +399,7 @@ export default function MobileGlassDock({
                                 role="tab"
                                 aria-selected={active}
                                 href={`#${heading.slug}`}
+                                draggable={false}
                                 onClick={(e) => scrollToHeading(e, heading.slug)}
                                 className={`relative block py-2 rounded-[14px] select-none no-underline transition-colors duration-200 [[data-glass-moving]_&]:transition-none ${
                                   heading.depth === 3 ? "pl-6 pr-3" : "px-3.5"
@@ -429,6 +430,7 @@ export default function MobileGlassDock({
                               <a
                                 key={link.href}
                                 href={link.href}
+                                draggable={false}
                                 target={link.external ? "_blank" : undefined}
                                 rel={link.external ? "noreferrer" : undefined}
                                 onClick={() => setActiveSheet(null)}
@@ -458,6 +460,7 @@ export default function MobileGlassDock({
                                     aria-selected={active}
                                     aria-current={active ? "page" : undefined}
                                     href={item.href}
+                                    draggable={false}
                                     onClick={() => {
                                       setActiveId(item.id);
                                       setActiveSheet(null);
@@ -489,6 +492,7 @@ export default function MobileGlassDock({
                             <a
                               key={link.href}
                               href={link.href}
+                              draggable={false}
                               target={link.external ? "_blank" : undefined}
                               rel={link.external ? "noreferrer" : undefined}
                               onClick={() => setActiveSheet(null)}
