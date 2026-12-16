@@ -5,8 +5,6 @@ import { withBase } from "../config";
 import type { DocumentGraph, DocumentPage } from "../lib/documents";
 import HeroActions, { type HeroActionItem } from "../components/HeroActions";
 import DipHeroFigure from "../components/DipHeroFigure.astro";
-import MobileGlassDock from "../components/MobileGlassDock";
-import type { SidebarNavLink } from "../components/GlassSidebar";
 
 interface Props {
   page: DocumentPage;
@@ -16,12 +14,6 @@ interface Props {
 const { page } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const hero = page.entry.data.hero;
-
-const topNavLinks: SidebarNavLink[] = siteConfig.nav.map((item) => ({
-  label: item.label,
-  href: item.external ? item.href : withBase(item.href, base),
-  external: item.external,
-}));
 
 const heroActions: HeroActionItem[] =
   hero?.actions?.map((a, idx) => {
@@ -50,7 +42,7 @@ const heroActions: HeroActionItem[] =
 <BaseLayout title={siteConfig.title} description={page.entry.data.description} currentPath="/">
   <main
     id="main-content"
-    class="mx-auto max-w-[1160px] px-4 sm:px-8 pb-28 md:pb-24"
+    class="mx-auto max-w-[1160px] px-4 sm:px-8 pb-16 sm:pb-20 lg:pb-24"
     style="view-transition-name: dip-content;"
   >
     <!-- Stylized, uncluttered MD3 Neutral Hero -->
@@ -102,11 +94,4 @@ const heroActions: HeroActionItem[] =
       </div>
     </article>
   </main>
-
-  <MobileGlassDock
-    client:load
-    mode="home"
-    topNav={topNavLinks}
-    startReadingHref={heroActions[0]?.href ?? withBase("/lectures/lec1/", base)}
-  />
 </BaseLayout>
