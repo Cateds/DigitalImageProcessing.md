@@ -285,6 +285,13 @@ html[data-theme="dark"] .monet-atmosphere {
   }
 }
 
+/* Keep the fixed mobile dock out of the root crossfade so its backing never fades or disappears
+   during theme switches or homepage -> document navigations. */
+::view-transition-old(dip-dock),
+::view-transition-new(dip-dock) {
+  animation: none;
+}
+
 ::view-transition-old(dip-content) {
   animation: dip-page-out 150ms var(--ease-expressive) both;
 }

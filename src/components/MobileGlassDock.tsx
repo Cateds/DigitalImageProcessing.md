@@ -6,7 +6,6 @@ import {
   Compass,
   ExternalLink,
   ListTree,
-  Search,
   X,
 } from "lucide-react";
 import { GlassLens } from "@/components/liquid-glass";
@@ -182,11 +181,6 @@ export default function MobileGlassDock({
 
   const toggleSheet = (kind: Exclude<SheetKind, null>) => {
     setActiveSheet((prev) => (prev === kind ? null : kind));
-  };
-
-  const openSearch = () => {
-    setActiveSheet(null);
-    window.dispatchEvent(new CustomEvent("dip:open-search"));
   };
 
   const scrollToHeading = (e: MouseEvent<HTMLAnchorElement>, slug: string) => {
@@ -515,7 +509,10 @@ export default function MobileGlassDock({
       )}
 
       {/* Floating Thumb-Zone Liquid Glass Dock — centered within the main content column */}
-      <div className="fixed bottom-4 inset-x-0 z-50 pointer-events-none">
+      <div
+        className="fixed bottom-4 inset-x-0 z-50 pointer-events-none"
+        style={{ viewTransitionName: "dip-dock" }}
+      >
         <div className="mx-auto max-w-[1440px] flex items-center gap-2 sm:gap-4">
           {mode === "doc" && (
             <div aria-hidden="true" className="hidden lg:block w-[var(--sidebar-width)] shrink-0" />
@@ -599,15 +596,6 @@ export default function MobileGlassDock({
                       <span>顶部</span>
                     </button>
                   </div>
-
-                  {/* Standalone Floating Liquid Glass Search Button */}
-                  <KineticGlassButton
-                    size="md"
-                    onClick={openSearch}
-                    aria-label="搜索讲义"
-                    className="lg:hidden !h-11 !w-11 !px-0 bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] shadow-[0_10px_28px_-12px_rgba(0,0,0,0.22)]"
-                    icon={<Search className="size-4" />}
-                  />
                 </>
               ) : (
                 <>
@@ -637,13 +625,6 @@ export default function MobileGlassDock({
                     </a>
                   </KineticGlassButton>
 
-                  <KineticGlassButton
-                    size="md"
-                    onClick={openSearch}
-                    aria-label="搜索讲义"
-                    className="!h-11 !w-11 !px-0 bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] shadow-[0_10px_28px_-12px_rgba(0,0,0,0.22)]"
-                    icon={<Search className="size-4" />}
-                  />
                 </>
               )}
             </div>

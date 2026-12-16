@@ -102,6 +102,7 @@ const tocHeadings = headings.map((h) => ({ depth: h.depth, slug: h.slug, text: h
         </div>
 
         <GlassPrevNext
+          client:load
           previous={
             previous
               ? { title: previous.title, href: withBase(previous.pathname, base) }
