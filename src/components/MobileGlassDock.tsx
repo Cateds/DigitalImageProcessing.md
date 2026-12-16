@@ -378,6 +378,9 @@ export default function MobileGlassDock({
                         : ""
                     }`}
                   >
+                    {/* Clip the oversized GlassLens canvas in the sheet's padding box so it never
+                        creates spurious scrollbars, while leaving its swell room inside the sheet. */}
+                    <div className="-mx-5 -my-3 overflow-clip px-5 py-3">
                     <div ref={sheetContentRef}>
                       {renderedSheet === "toc" && (
                         <div
@@ -497,6 +500,7 @@ export default function MobileGlassDock({
                           ))}
                         </nav>
                       )}
+                    </div>
                     </div>
                   </div>
                 </div>

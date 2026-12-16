@@ -58,7 +58,9 @@ export default function GlassSidebar({ groups, currentId }: GlassSidebarProps) {
       data-pagefind-ignore
       className="hidden lg:block sticky top-[calc(var(--header-height)+10px)] w-[var(--sidebar-width)] shrink-0 pl-4 pr-1 py-2"
     >
-      <div className="md3-panel p-3.5 max-h-[calc(100vh-var(--header-height)-32px)] overflow-y-auto overflow-x-visible">
+      <div className="md3-panel p-3.5 max-h-[calc(100vh-var(--header-height)-32px)] overflow-y-auto overflow-x-clip">
+        {/* Oversized GlassLens canvas is clipped in a padded wrapper so it cannot create scrollbars. */}
+        <div className="-m-3.5 overflow-clip p-3.5">
         <nav
           role="tablist"
           aria-orientation="vertical"
@@ -110,6 +112,7 @@ export default function GlassSidebar({ groups, currentId }: GlassSidebarProps) {
             </section>
           ))}
         </nav>
+        </div>
       </div>
     </aside>
   );
