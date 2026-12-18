@@ -4,17 +4,36 @@ import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
+import type { AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
 import rehypeKatex from "rehype-katex";
+import remarkDirective from "remark-directive";
 import remarkMath from "remark-math";
 import siteConfig from "./site.config";
 import { resolveBase } from "./src/config";
 import { remarkAlerts } from "./src/markdown/alerts";
+import { remarkCopyLine } from "./src/markdown/copy-line";
 import { remarkRelativeLinks } from "./src/markdown/relative-links";
+import { syncMathImages } from "./src/lib/math-images";
 
 const rootDirectory = fileURLToPath(new URL(".", import.meta.url));
 const docsRoot = path.join(rootDirectory, "docs");
 const base = resolveBase(siteConfig);
+
+function mathImages(): AstroIntegration {
+  return {
+    name: "dip:math-images",
+    hooks: {
+      "astro:build:done": async ({ dir, logger }) => {
+        const count = await syncMathImages({
+          contentDir: docsRoot,
+          outDir: path.join(fileURLToPath(dir), "math"),
+        });
+        logger.info(`generated ${count} math SVG assets`);
+      },
+    },
+  };
+}
 
 export default defineConfig({
   site: siteConfig.origin,
@@ -25,7 +44,7 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: "viewport",
   },
-  integrations: [react(), mdx()],
+  integrations: [react(), mdx(), mathImages()],
   markdown: {
     shikiConfig: {
       themes: {
@@ -39,6 +58,8 @@ export default defineConfig({
       remarkPlugins: [
         remarkMath,
         remarkAlerts,
+        remarkDirective,
+        remarkCopyLine,
         [remarkRelativeLinks, { docsRoot, base }],
       ],
       rehypePlugins: [

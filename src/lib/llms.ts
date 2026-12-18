@@ -64,7 +64,7 @@ export function createLlmsFull(
   return `${[`# ${config.title}`, "", config.description, "", ...sections].join("\n\n")}\n`;
 }
 
-function productionBase(config: SiteConfig): string {
+export function productionBase(config: SiteConfig): string {
   if (!config.repository) return "/";
   if (config.repository.name.endsWith(".github.io")) return "/";
   return normalizeBase(config.repository.name);

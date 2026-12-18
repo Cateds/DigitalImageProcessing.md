@@ -2,6 +2,7 @@ node_modules/
 dist/
 .astro/
 pdf-output/
+public/math/
 project-docs/
 .DS_Store
 *.log

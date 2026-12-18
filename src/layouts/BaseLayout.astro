@@ -51,6 +51,12 @@ const navItems: TopbarNavItem[] = siteConfig.nav.map((item) => {
     <meta data-pagefind-meta="title" content={title} />
     <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg", base)} />
     <link rel="canonical" href={canonical} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteConfig.title} RSS`}
+      href={withBase("/rss.xml", base)}
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -95,5 +101,8 @@ const navItems: TopbarNavItem[] = siteConfig.nav.map((item) => {
     </div>
 
     <GlassSearchModal client:idle transition:persist="dip-search" base={base} />
+    <script>
+      import "../scripts/copy-line";
+    </script>
   </body>
 </html>

@@ -18,6 +18,10 @@ hero:
 
 GitHub 仓库：[DigitalImageProcessing.md](https://github.com/Cateds/DigitalImageProcessing.md)
 
+## 在阅读器里阅读
+
+如果想用 RSS 阅读器订阅这份讲义的更新，见 [RSS 订阅](./rss/)。RSS 是给阅读器读取的 XML，不是普通网页。
+
 ## 给 LLM / NotebookLM 使用
 
 如果要把这份讲义添加为 LLM 参考源，请使用以下链接：
