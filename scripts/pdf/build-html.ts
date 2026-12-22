@@ -12,7 +12,7 @@ interface BuildHtmlOptions {
   authorName: string;
   licenseUrl: string;
   parts: PDFPart[];
-  /** 站点构建出来的样式表，用于复用站点的字体、KaTeX、代码高亮和正文样式 */
+  /** 站点构建出来的样式表，用于复用站点的字体、MathML、代码高亮和正文样式 */
   cssHrefs: string[];
 }
 

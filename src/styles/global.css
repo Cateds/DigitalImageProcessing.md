@@ -845,7 +845,7 @@ html[data-theme="dark"] .dip-prose pre.astro-code span {
   margin-bottom: 0;
 }
 
-.dip-prose details .katex-display,
+.dip-prose details .math-display,
 .dip-prose details table {
   background: var(--md-surface-container);
 }
@@ -867,7 +867,7 @@ html[data-theme="dark"] .dip-prose pre.astro-code span {
   color: var(--md-primary);
 }
 
-.dip-prose details details .katex-display,
+.dip-prose details details .math-display,
 .dip-prose details details table {
   background: var(--md-surface-container-high);
 }
@@ -894,17 +894,40 @@ html[data-theme="dark"] .dip-prose img {
   background: var(--md-outline-variant);
 }
 
-.dip-prose .katex-display {
+.dip-prose .math-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.75rem 0.6rem;
   margin: 1.1rem 0;
   border-radius: 14px;
   background: var(--md-surface-container-low);
+  font-size: 1.03em;
+  text-align: center;
 }
 
-.dip-prose .katex {
+.dip-prose .math-display > math {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.dip-prose .math-inline {
   font-size: 1.03em;
+}
+
+.math-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 ::-webkit-scrollbar {

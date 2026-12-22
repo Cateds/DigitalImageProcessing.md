@@ -652,7 +652,7 @@ a {
   margin-bottom: 0;
 }
 
-.a-content details .katex-display,
+.a-content details .math-display,
 .a-content details table {
   background: var(--md-surface-container) !important;
 }
@@ -673,7 +673,7 @@ a {
   color: var(--md-primary);
 }
 
-.a-content details details .katex-display,
+.a-content details details .math-display,
 .a-content details details table {
   background: var(--md-surface-container-high) !important;
 }
@@ -704,9 +704,9 @@ a {
   margin: 0 auto;
 }
 
-/* ── KaTeX 行间公式（MD3 Tonal 圆角底色 + 自动缩放防裁切）── */
+/* ── 原生 MathML 行间公式（MD3 Tonal 圆角底色 + 自动缩放防裁切）── */
 
-.a-content .katex-display {
+.a-content .math-display {
   margin: 0.55em 0;
   padding: 0.42em 0.45em;
   border-radius: 10px;
@@ -714,14 +714,19 @@ a {
   overflow: visible;
   text-align: center;
   break-inside: avoid;
+  font-size: 0.94em;
 }
 
-.a-content .katex-display > .katex {
-  display: inline-block;
+.a-content .math-display > math {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 0;
   transform-origin: center center;
 }
 
-.a-content .katex {
+.a-content .math-inline {
   font-size: 0.94em;
 }
 

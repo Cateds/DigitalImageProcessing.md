@@ -393,9 +393,9 @@ async function main() {
           }),
         );
 
-        // 自动缩放超出栏宽的 KaTeX 行间公式，避免在 MD3 圆角卡片内溢出裁切
-        document.querySelectorAll<HTMLElement>(".a-content .katex-display").forEach((block) => {
-          const inner = block.querySelector<HTMLElement>(".katex");
+        // 自动缩放超出栏宽的 MathML 行间公式，避免在 MD3 圆角卡片内溢出裁切
+        document.querySelectorAll<HTMLElement>(".a-content .math-display").forEach((block) => {
+          const inner = block.querySelector<HTMLElement>("math");
           if (!inner) return;
           const cs = getComputedStyle(block);
           const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);

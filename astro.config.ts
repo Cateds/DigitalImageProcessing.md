@@ -6,13 +6,13 @@ import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
-import rehypeKatex from "rehype-katex";
 import remarkDirective from "remark-directive";
 import remarkMath from "remark-math";
 import siteConfig from "./site.config";
 import { resolveBase } from "./src/config";
 import { remarkAlerts } from "./src/markdown/alerts";
 import { remarkCopyLine } from "./src/markdown/copy-line";
+import { rehypeMath } from "./src/markdown/math";
 import { remarkRelativeLinks } from "./src/markdown/relative-links";
 import { syncMathImages } from "./src/lib/math-images";
 
@@ -62,15 +62,7 @@ export default defineConfig({
         remarkCopyLine,
         [remarkRelativeLinks, { docsRoot, base }],
       ],
-      rehypePlugins: [
-        [
-          rehypeKatex,
-          {
-            strict: false,
-            trust: true,
-          },
-        ],
-      ],
+      rehypePlugins: [rehypeMath],
     }),
   },
   vite: {
