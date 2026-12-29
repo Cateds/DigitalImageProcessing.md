@@ -60,7 +60,13 @@ $$
 
 ### 矩形采样与二维奈奎斯特准则
 
-用二维梳状函数 $\operatorname{comb}(x, y, \Delta x, \Delta y) = \sum_{m}\sum_{n}\delta(x - m\Delta x,\ y - n\Delta y)$ 对连续图像 $f(x,y)$ 采样：
+用二维梳状函数
+
+$$
+\operatorname{comb}(x, y, \Delta x, \Delta y) = \sum_{m}\sum_{n}\delta(x - m\Delta x,\ y - n\Delta y)
+$$
+
+对连续图像 $f(x,y)$ 采样：
 
 $$
 f_s(x,y) = f(x,y) \cdot \operatorname{comb}(x,y,\Delta x,\Delta y)
