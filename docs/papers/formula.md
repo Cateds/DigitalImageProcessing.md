@@ -14,7 +14,7 @@ sidebar:
   \frac{\Delta I}{I} \approx 2\%
   $$
 
-- **RGB $\leftrightarrow$ CMY / CMYK**：
+- RGB $\leftrightarrow$ CMY / CMYK：
 
   $$
   \begin{aligned}
@@ -23,7 +23,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **RGB $\to$ HSI**（$R, G, B \in [0, 1]$）：
+- RGB $\to$ HSI（$R, G, B \in [0, 1]$）：
 
   $$
   \begin{aligned}
@@ -34,7 +34,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **HSI $\to$ RGB**（$q = \lfloor H/120^\circ \rfloor,\ H' = H \bmod 120^\circ$）：
+- HSI $\to$ RGB（$q = \lfloor H/120^\circ \rfloor,\ H' = H \bmod 120^\circ$）：
 
   $$
   \begin{aligned}
@@ -47,7 +47,7 @@ sidebar:
 
 ## 图像数字化：采样与量化 (Ch.3)
 
-- **存储空间与客观评价**：
+- 存储空间与客观评价：
 
   $$
   \begin{aligned}
@@ -56,7 +56,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **二维采样定理与广义采样矩阵**：
+- 二维采样定理与广义采样矩阵：
 
   $$
   \begin{aligned}
@@ -67,7 +67,7 @@ sidebar:
 
   相对矩形采样密度比：六边形 $\frac{\sqrt{3}}{2} \approx 0.866$（省 13.4%），交错/梅花 $\frac{1}{2}$ （省 50%）。
 
-- **Lloyd-Max 最优标量量化器**：
+- Lloyd-Max 最优标量量化器：
 
   $$
   \begin{aligned}
@@ -79,7 +79,7 @@ sidebar:
 
 ## 空间域与频域增强 (Ch.4)
 
-- **相关 vs. 卷积**：
+- 相关 vs. 卷积：
 
   $$
   \begin{aligned}
@@ -97,7 +97,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **拉普拉斯算子与单步锐化核**：
+- 拉普拉斯算子与单步锐化核：
 
   $$
   \begin{aligned}
@@ -106,13 +106,13 @@ sidebar:
   \end{aligned}
   $$
 
-- **非锐化掩蔽 / 高提升滤波**：
+- 非锐化掩蔽 / 高提升滤波：
 
   $$
   f' = f + k\,(f - \bar{f}) \qquad (k=1\text{ 非锐化},\ k>1\text{ 高提升})
   $$
 
-- **频域低通滤波器**（高通取 $H_{\text{HP}} = 1 - H_{\text{LP}}$）：
+- 频域低通滤波器（高通取 $H_{\text{HP}} = 1 - H_{\text{LP}}$）：
 
   $$
   \begin{aligned}
@@ -123,7 +123,7 @@ sidebar:
 
 ## 图像变换 (Ch.5)
 
-- **2D DFT（酉形式）与核心性质**：
+- 2D DFT（酉形式）与核心性质：
 
   $$
   \begin{aligned}
@@ -133,7 +133,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **2D DCT-II**：
+- 2D DCT-II：
 
   $$
   \begin{aligned}
@@ -142,7 +142,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **KLT / PCA 截断均方误差**：
+- KLT / PCA 截断均方误差：
 
   $$
   \begin{aligned}
@@ -153,7 +153,7 @@ sidebar:
 
 ## 图像压缩与数字水印 (Ch.6)
 
-- **信息熵、平均码长、压缩比与编码效率**：
+- 信息熵、平均码长、压缩比与编码效率：
 
   $$
   \begin{aligned}
@@ -162,7 +162,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **算术编码区间更新**：
+- 算术编码区间更新：
 
   $$
   \begin{aligned}
@@ -171,7 +171,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **数字水印**：
+- 数字水印：
 
   $$
   \begin{aligned}
@@ -183,7 +183,7 @@ sidebar:
 
 ## 图像复原与几何变换 (Ch.7)
 
-- **退化模型与匀速运动模糊**：
+- 退化模型与匀速运动模糊：
 
   $$
   \begin{aligned}
@@ -202,7 +202,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **绕任意点 $(\Delta x, \Delta y)$ 旋转 $\theta$ 的齐次矩阵**：
+- 绕任意点 $(\Delta x, \Delta y)$ 旋转 $\theta$ 的齐次矩阵：
 
   $$
   M = T(\Delta x, \Delta y)\, R(\theta)\, T(-\Delta x, -\Delta y)
@@ -210,19 +210,19 @@ sidebar:
 
 ## 图像分割 (Ch.8)
 
-- **基本全局迭代阈值**：
+- 基本全局迭代阈值：
 
   $$
   T_{\text{new}} = \frac{1}{2}(\mu_1 + \mu_2)
   $$
 
-- **Otsu 类间方差最大化**：
+- Otsu 类间方差最大化：
 
   $$
   \sigma_B^2(t) = P_1(t)\,P_2(t)\,\big[\mu_1(t) - \mu_2(t)\big]^2
   $$
 
-- **霍夫变换极坐标形式**：
+- 霍夫变换极坐标形式：
 
   $$
   x\cos\theta + y\sin\theta = \rho
@@ -230,7 +230,7 @@ sidebar:
 
 ## 形态学图像处理 (Ch.9)
 
-- **二值基本运算与对偶性**：
+- 二值基本运算与对偶性：
 
   $$
   \begin{aligned}
@@ -242,7 +242,7 @@ sidebar:
   \end{aligned}
   $$
 
-- **边界、形态学梯度、顶帽与底帽**：
+- 边界、形态学梯度、顶帽与底帽：
 
   $$
   \begin{aligned}
