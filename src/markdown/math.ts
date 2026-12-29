@@ -9,18 +9,19 @@ type RenderTarget = {
   scope: Element;
   tex: string;
   display: boolean;
+  inHeading: boolean;
 };
 
 const renderCache = new Map<string, string>();
 
-function renderMath(tex: string, display: boolean) {
-  const key = `${display ? "d" : "i"}:${tex}`;
+function renderMath(tex: string, display: boolean, annotate: boolean) {
+  const key = `${display ? "d" : "i"}:${annotate ? "a" : "n"}:${tex}`;
   const cached = renderCache.get(key);
   if (cached !== undefined) return cached;
 
   const html = temml.renderToString(tex, {
     displayMode: display,
-    annotate: true,
+    annotate,
     throwOnError: true,
     strict: false,
     trust: true,
@@ -32,24 +33,34 @@ function renderMath(tex: string, display: boolean) {
   return html;
 }
 
-function wrapMath(tex: string, display: boolean, html: string): ElementContent[] {
+function wrapMath(
+  tex: string,
+  display: boolean,
+  html: string,
+  inHeading: boolean,
+): ElementContent[] {
   const rendered = fromHtml(html, { fragment: true }).children as ElementContent[];
-  const source: Element = {
-    type: "element",
-    tagName: "span",
-    properties: {
-      className: ["math-source"],
-      ariaHidden: "true",
-    },
-    children: [{ type: "text", value: display ? `$$${tex}$$` : `$${tex}$` }],
-  };
+  // Astro derives heading ids and TOC labels from the concatenated text nodes.
+  // Inside headings, keep only the visible MathML text so the hidden TeX source
+  // and annotation do not leak into the slug or outline.
+  const source: Element | null = inHeading
+    ? null
+    : {
+        type: "element",
+        tagName: "span",
+        properties: {
+          className: ["math-source"],
+          ariaHidden: "true",
+        },
+        children: [{ type: "text", value: display ? `$$${tex}$$` : `$${tex}$` }],
+      };
   const wrapper: Element = {
     type: "element",
     tagName: display ? "div" : "span",
     properties: {
       className: [display ? "math-display" : "math-inline"],
     },
-    children: [source, ...rendered],
+    children: source ? [source, ...rendered] : rendered,
   };
   return [wrapper];
 }
@@ -88,17 +99,32 @@ export function rehypeMath() {
       }
       if (!parent) return;
 
+      const inHeading = parents.some(
+        (node) =>
+          node.type === "element" &&
+          node.tagName.length === 2 &&
+          node.tagName[0] === "h" &&
+          node.tagName[1] >= "1" &&
+          node.tagName[1] <= "6",
+      );
+
       targets.push({
         parent,
         scope,
         tex: toText(scope, { whitespace: "pre" }),
         display,
+        inHeading,
       });
     });
 
     for (const target of targets) {
-      const html = renderMath(target.tex, target.display);
-      const replacement = wrapMath(target.tex, target.display, html);
+      const html = renderMath(target.tex, target.display, !target.inHeading);
+      const replacement = wrapMath(
+        target.tex,
+        target.display,
+        html,
+        target.inHeading,
+      );
       const children = target.parent.children as ElementContent[];
       const childIndex = children.indexOf(target.scope);
       if (childIndex < 0) continue;
