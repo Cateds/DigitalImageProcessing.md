@@ -47,7 +47,7 @@ $$
 H(u,v) = \frac{T}{\pi(ua + vb)} \sin\big[\pi(ua + vb)\big]\, e^{-j\pi(ua + vb)}
 $$
 
-其幅度呈 $\operatorname{sinc}$ 形态，在 $ua + vb = k\ (k \in \mathbb{Z}\setminus\{0\})$ 处存在大量_零点_，这正是直接逆滤波失败的根源。
+其幅度呈 $\operatorname{sinc}$ 形态，在 $ua + vb = k\ (k \in \mathbb{Z}\setminus\{0\})$ 处存在大量 _零点_，这正是直接逆滤波失败的根源。
 
 ## 仅有噪声时的复原
 
@@ -120,7 +120,7 @@ $$
 
 ### 约束最小二乘滤波 (CLSF / Regularized Restoration)
 
-维纳滤波需要知道信号和噪声功率谱，而**约束最小二乘滤波 (Constrained Least Squares Filtering, CLSF)**只需要知道噪声均值与方差即可。它通过最小化复原图像的二阶粗糙度（拉普拉斯能量）来保证平滑性：
+维纳滤波需要知道信号和噪声功率谱，而 **约束最小二乘滤波 (Constrained Least Squares Filtering, CLSF)** 只需要知道噪声均值与方差即可。它通过最小化复原图像的二阶粗糙度（拉普拉斯能量）来保证平滑性：
 
 $$
 \min_{\hat{f}} \sum_{x,y} \big[\nabla^2 \hat{f}(x,y)\big]^2 \qquad \text{s.t. } \|\mathbf{g} - \mathbf{H}\hat{\mathbf{f}}\|^2 = \|\mathbf{n}\|^2
@@ -159,4 +159,4 @@ $$
 
 - 复合变换：绕任意中心 $(\Delta x, \Delta y)$ 旋转 $\theta$，只需把三个矩阵串联：_先平移到原点 $\to$ 绕原点旋转 $\to$ 平移回原位_：
   $$M = T(\Delta x, \Delta y)\, R(\theta)\, T(-\Delta x, -\Delta y)$$
-- **仿射不变量 (Affine Invariants)**：仿射变换保持_共线性、平行性、共线线段长度比以及重心_不变；若矩阵最后一行非 $[0, 0, 1]$，则推广为**透视变换 (Perspective / Projective Transformation)**（平行线不再保持平行，产生灭点）。
+- **仿射不变量 (Affine Invariants)**：仿射变换保持 _共线性、平行性、共线线段长度比以及重心_ 不变；若矩阵最后一行非 $[0, 0, 1]$，则推广为**透视变换 (Perspective / Projective Transformation)**（平行线不再保持平行，产生灭点）。

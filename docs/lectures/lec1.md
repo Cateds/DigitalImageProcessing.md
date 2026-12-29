@@ -56,7 +56,7 @@ $$
 
 ### 数字图像的矩阵表示
 
-当空间坐标 $(x, y)$ 和幅值 $f$ _同时变为有限且离散的量_时，图像就成了**数字图像 (Digital Image)**。它由有限个基本单元——**像素 (Pixel / Picture Element)**——组成，在数学上就是一个 $M \times N$ 矩阵：
+当空间坐标 $(x, y)$ 和幅值 $f$ _同时变为有限且离散的量_ 时，图像就成了**数字图像 (Digital Image)**。它由有限个基本单元——**像素 (Pixel / Picture Element)**——组成，在数学上就是一个 $M \times N$ 矩阵：
 
 $$
 I(m, n) = \begin{bmatrix}
